@@ -220,6 +220,9 @@ Read:
   case: the progression is already underway, the parts are off
   the shelf, and the demand comes from regulation, risk
   management, and insurance.
+- `05_COMMERCIAL_LAYER/TAM_EVIDENCE_WITNESS_MARKET.md` — the
+  market size: sourced TAM/SAM/SOM for evidence and witness
+  services, assumptions and gaps stated.
 
 A wrapper may be white-labelled. The witness operator, receipt
 issuer, signing-key identity, and evidence provenance may not.

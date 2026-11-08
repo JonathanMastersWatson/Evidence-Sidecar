@@ -59,6 +59,7 @@ This folder includes:
 - `INSURANCE_ALIGNMENT.md`
 - `BUILD_A_BUSINESS_AROUND_CVS.md` — guidance only
 - `RECEIPTS_FOR_MACHINES.md` — evidence paper, informational
+- `TAM_EVIDENCE_WITNESS_MARKET.md` — market sizing, informational
 
 Each document addresses economic coordination,
 not architectural authority.
@@ -75,6 +76,11 @@ parts, with demand driven by regulation, risk management, and
 insurance. It states its sources and its limits, and it is a
 resource for anyone evaluating a wrapper business — it defines
 no rules.
+
+`TAM_EVIDENCE_WITNESS_MARKET.md` sizes that opportunity:
+bottom-up TAM/SAM/SOM for independent evidence and witness
+services, with every input sourced, every assumption printed,
+and the unsourced gaps listed as gaps. Informational only.
 
 ---
 

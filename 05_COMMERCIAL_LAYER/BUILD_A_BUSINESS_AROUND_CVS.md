@@ -44,7 +44,9 @@ For the evidence case behind this invitation — why independent
 receipt infrastructure is a progression already underway rather
 than an invention, why it can be built today from off-the-shelf
 parts, and where the demand is coming from — read the companion
-paper in this folder: `RECEIPTS_FOR_MACHINES.md`.
+paper in this folder: `RECEIPTS_FOR_MACHINES.md`. For the market
+size, with sourced inputs and stated assumptions, read
+`TAM_EVIDENCE_WITNESS_MARKET.md`.
 
 ---
 
