@@ -202,6 +202,26 @@ Commercial incentives must not influence evidence generation.
 
 ---
 
+# Build a Business Around CVS
+
+CVS is Apache-licensed open infrastructure so independent
+operators can build revenue-producing businesses around it.
+
+The business is accountable operation: hosted witnessing,
+retention, reporting, integrations, review services, support,
+and white-label wrapper platforms. The CVS core remains open,
+and independent verification of issued receipts is not converted
+into a proprietary toll.
+
+Read:
+
+- `05_COMMERCIAL_LAYER/BUILD_A_BUSINESS_AROUND_CVS.md`
+
+A wrapper may be white-labelled. The witness operator, receipt
+issuer, signing-key identity, and evidence provenance may not.
+
+---
+
 # Relationship to 512
 
 512 governs execution.
@@ -227,6 +247,7 @@ Systems satisfying 512 properties may use witness architectures other than CVS.
 | CFOs / Risk Committees | `public/CFO_BRIEF.md` |
 | Regulators / Auditors | `public/REGULATOR_NOTE.md` |
 | Technology Vendors | `public/VENDOR_SUPPLY_NOTE.md` |
+| Independent CVS Operators / Platform Builders | `05_COMMERCIAL_LAYER/BUILD_A_BUSINESS_AROUND_CVS.md` |
 | Government / Public Sector | `public/PUBLIC_SERVICE_GOVERNMENT_NOTE.md` |
 | Engineers / Architects | `00_INTENT/` |
 
@@ -252,6 +273,11 @@ Read:
 Read:
 - `INTEROPERABILITY.md`
 - `ANTI_DRIFT.md`
+
+## Independent Operators and Platform Builders
+Read:
+- `05_COMMERCIAL_LAYER/BUILD_A_BUSINESS_AROUND_CVS.md`
+- `ADOPTION.md`
 
 ---
 
@@ -313,6 +339,7 @@ The following documents are informational:
 
 - `ADOPTION.md`
 - `CRYPTOGRAPHY.md`
+- `05_COMMERCIAL_LAYER/BUILD_A_BUSINESS_AROUND_CVS.md`
 
 These documents are explanatory only.
 

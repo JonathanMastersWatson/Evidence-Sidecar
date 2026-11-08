@@ -57,9 +57,15 @@ This folder includes:
 - `WHO_PAYS.md`
 - `ACCOUNTING_AND_TAX.md`
 - `INSURANCE_ALIGNMENT.md`
+- `BUILD_A_BUSINESS_AROUND_CVS.md` — guidance only
 
 Each document addresses economic coordination,
 not architectural authority.
+
+`BUILD_A_BUSINESS_AROUND_CVS.md` explains how independent
+operators may build revenue-producing wrapper services around
+the Apache-licensed CVS core while preserving disjoint witness
+control, receipt provenance, and independent verification.
 
 ---
 
@@ -77,13 +83,17 @@ Commercial design choices MUST preserve:
 
 ## Scope Limitation
 
-The commercial layer:
+The normative commercial-layer documents:
 
-- does not mandate pricing models,
-- does not define revenue structures,
-- does not endorse specific economic strategies.
+- do not mandate pricing models,
+- do not impose a single revenue structure,
+- do not endorse a specific economic strategy.
 
-It defines funding boundaries only.
+They define funding boundaries only.
+
+The separate business guide is informational. It offers optional
+wrapper business models without changing those boundaries or the
+canonical specification.
 
 ---
 
