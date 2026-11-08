@@ -58,6 +58,7 @@ This folder includes:
 - `ACCOUNTING_AND_TAX.md`
 - `INSURANCE_ALIGNMENT.md`
 - `BUILD_A_BUSINESS_AROUND_CVS.md` — guidance only
+- `RECEIPTS_FOR_MACHINES.md` — evidence paper, informational
 
 Each document addresses economic coordination,
 not architectural authority.
@@ -66,6 +67,14 @@ not architectural authority.
 operators may build revenue-producing wrapper services around
 the Apache-licensed CVS core while preserving disjoint witness
 control, receipt provenance, and independent verification.
+
+`RECEIPTS_FOR_MACHINES.md` is the evidence case behind that
+guide: independent, tamper-evident receipt infrastructure is a
+progression already underway, buildable today from off-the-shelf
+parts, with demand driven by regulation, risk management, and
+insurance. It states its sources and its limits, and it is a
+resource for anyone evaluating a wrapper business — it defines
+no rules.
 
 ---
 

@@ -216,6 +216,10 @@ into a proprietary toll.
 Read:
 
 - `05_COMMERCIAL_LAYER/BUILD_A_BUSINESS_AROUND_CVS.md`
+- `05_COMMERCIAL_LAYER/RECEIPTS_FOR_MACHINES.md` — the evidence
+  case: the progression is already underway, the parts are off
+  the shelf, and the demand comes from regulation, risk
+  management, and insurance.
 
 A wrapper may be white-labelled. The witness operator, receipt
 issuer, signing-key identity, and evidence provenance may not.

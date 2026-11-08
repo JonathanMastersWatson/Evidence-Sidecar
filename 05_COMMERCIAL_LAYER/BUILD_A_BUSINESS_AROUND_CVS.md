@@ -40,6 +40,12 @@ rely on an operator for some combination of:
 The core is open. The business is the accountable operation around
 that core.
 
+For the evidence case behind this invitation — why independent
+receipt infrastructure is a progression already underway rather
+than an invention, why it can be built today from off-the-shelf
+parts, and where the demand is coming from — read the companion
+paper in this folder: `RECEIPTS_FOR_MACHINES.md`.
+
 ---
 
 ## The Basic Shape
