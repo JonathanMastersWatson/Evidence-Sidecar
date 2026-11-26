@@ -5,6 +5,8 @@
 **May 2026 — Version 2.7**
 **github.com/JonathanMastersWatson/Evidence-Sidecar**
 
+> **Superseded.** This version is superseded by `CVS_IMPLEMENTATION_v2_8.md` (26 November 2026). The text below is retained unchanged as a historical record.
+
 *This document is a technical reference architecture, not a deployable product.*
 *Its authority derives from constraints, not control.*
 

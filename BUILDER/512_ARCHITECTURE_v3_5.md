@@ -5,6 +5,8 @@
 **Canonical Repository:** github.com/JonathanMastersWatson/512
 **Canonical Kernel Commitment:** SHA-256: `7B08C024B77A24830C15E7952D6E54BED383AA960F4C74A71FF95CE51F4D80F5`
 
+> **Superseded.** This version is superseded by `512_ARCHITECTURE_v4_0.md` (26 November 2026). Its §4.6, §8.1 and §9 state that execution continues when the gate fails; that doctrine is retired. For Invariant 6, the governing reference is `512-core/KERNEL/I6_CONSTITUTIONAL_ELABORATION.md` (v3.0). The text below is retained unchanged as a historical record.
+
 ---
 
 ## §-1 Legal Notice and Limitation of Liability
