@@ -80,11 +80,11 @@ This repository explicitly excludes:
 - inline processing
 - mandatory signing before execution
 - synchronous verification requirements
-- blocking conformance gates
+- blocking conformance gates in the evidence layer
 
 All evidence generation must occur **out-of-band**.
 
-Fail-closed architectures are incompatible with this work.
+Evidence-layer architectures that block execution when the witness fails are incompatible with this work.
 
 ---
 

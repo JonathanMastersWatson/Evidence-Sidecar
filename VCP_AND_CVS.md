@@ -97,9 +97,9 @@ This property requires no special hardware. Any system with internet access
 air-gapped environments with scheduled connectivity — can anchor to the public
 ledger. The external time anchor is available wherever CVS can be deployed.
 
-### 2. Fail-Open Behavior
+### 2. Witness Fail-Open Behavior
 
-**CVS** requires fail-open behavior as a non-negotiable conformance requirement.
+**CVS** requires witness fail-open behavior as a non-negotiable conformance requirement.
 At no point may the operation, availability, or correctness of the observed
 system depend on sidecar availability. If the sidecar fails under any condition
 — power loss, network partition, ledger unavailability, software crash, clock
@@ -110,13 +110,13 @@ always zero. This is not a design preference — it is a conformance requirement
 An implementation that can block execution is not a conformant CVS implementation.
 
 **VCP** operates without modifying execution logic, suggesting non-blocking
-design intent. Whether fail-open behavior is a formally specified conformance
+design intent. Whether witness fail-open behavior is a formally specified conformance
 requirement in VCP — and whether it covers the full range of failure conditions
 CVS enumerates — is not stated in VCP's published specification.
 
 For deployment in high-availability environments — broadcast infrastructure,
 financial systems, healthcare, industrial control — the distinction between
-"non-blocking by design intent" and "fail-open as non-negotiable conformance
+"non-blocking by design intent" and "witness fail-open as non-negotiable conformance
 requirement" is operationally significant. Engineering teams reject evidence
 systems that carry execution risk. The conformance requirement, not just the
 design intent, is what enables deployment in production environments without
@@ -186,7 +186,7 @@ proprietary operational data.
 | Merkle anchoring | Yes | Yes |
 | External ledger anchor | Yes | Yes |
 | External time anchor | PTPv2 / NTP / best-effort (operator-adjacent) | Public ledger consensus — operator-independent |
-| Fail-open | Non-blocking design intent | Non-negotiable conformance requirement |
+| Witness fail-open | Non-blocking design intent | Non-negotiable conformance requirement |
 | Three-plane separation | Not defined | Structural — enforced by IAM and network segmentation |
 | Administrative independence | Not specified | Architectural requirement |
 | Selective disclosure | Not defined | Disclosure Kernel |

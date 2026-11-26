@@ -94,7 +94,7 @@ When:
 - or networks partition,
 
 the sidecar must:
-- continue to fail-open,
+- continue to fail open as a witness,
 - record gaps explicitly,
 - and resume chaining without concealment.
 
@@ -154,7 +154,7 @@ Broadcast regulators require:
 - reliability,
 - and auditability.
 
-Fail-open evidence sidecars satisfy these requirements without introducing operational risk.
+Witness fail-open evidence sidecars satisfy these requirements without introducing operational risk.
 
 ---
 

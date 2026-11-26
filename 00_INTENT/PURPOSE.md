@@ -1,6 +1,6 @@
 # Purpose
 
-This repository defines a reference architecture for **independent, fail-open evidence sidecars**.
+This repository defines a reference architecture for **independent, witness fail-open evidence sidecars**.
 
 The purpose of this work is to specify how digital systems may produce **verifiable, court-defensible evidence of what occurred**, without interfering with the operation, performance, or authority of those systems.
 
@@ -55,9 +55,9 @@ Evidence is produced without control.
 
 ---
 
-## Fail-Open as a First Principle
+## Witness Fail-Open as a First Principle
 
-The evidence sidecar defined by this repository **must be fail-open**.
+The evidence sidecar defined by this repository **must be witness fail-open**.
 
 At no point may the operation, availability, or correctness of the observed system depend on the sidecar’s availability.
 
@@ -66,8 +66,8 @@ If the sidecar fails:
 - the failure itself becomes observable,
 - and any resulting evidence gap is detectable.
 
-Fail-open behavior is mandatory.  
-Fail-closed behavior is disallowed.
+Witness fail-open behavior is mandatory.  
+Witness failure that blocks execution is disallowed.
 
 This requirement exists because evidence systems that interrupt execution are rejected by operators, engineers, and regulators alike.
 
@@ -135,7 +135,7 @@ This work is **compatible with**, but **independent of**, the 512 kernel.
 512 defines high-level constraints around voluntariness, transparency, contestability, and authority limits.
 
 This repository defines **one possible realization** of those constraints:  
-the production of independent, fail-open evidence.
+the production of independent, witness fail-open evidence.
 
 No part of this repository modifies, extends, or governs 512.
 

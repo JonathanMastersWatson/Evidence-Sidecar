@@ -123,7 +123,7 @@ A CVS-conforming implementation must satisfy these properties:
 
 | Property | Requirement |
 |---|---|
-| Fail-Open | Evidence systems must never block execution |
+| Witness Fail-Open | Evidence systems must never block execution |
 | Witness-Only | Observation without enforcement authority |
 | Independent Verification | External verification without trusting operators |
 | Selective Disclosure | Minimal bounded evidence release |
@@ -155,7 +155,7 @@ Independent Verification
 
 CVS operates outside the execution path.
 
-Execution continues whether CVS is present or absent.
+Execution continues whether CVS is present or absent (witness fail-open).
 
 This separation is mandatory.
 
@@ -273,8 +273,8 @@ Read:
 
 ## Engineers
 Read:
-- `/08_CANON/CVS_ARCHITECTURE_v3.0.md`
-- `/08_CANON/CVS_IMPLEMENTATION_v3.0.md`
+- `/BUILDER/CVS_ARCHITECTURE_v3_3.md`
+- `/BUILDER/CVS_IMPLEMENTATION_v2_8.md`
 
 ## Vendors and Architects
 Read:
@@ -290,13 +290,15 @@ Read:
 
 # Canonical Specification
 
-The canonical CVS specification is defined exclusively by:
+The canonical CVS specification is defined exclusively by the current versions in `/BUILDER/`:
 
-- `/08_CANON/CVS_ARCHITECTURE_v{M}.{m}.md`
-- `/08_CANON/CVS_IMPLEMENTATION_v{M}.{m}.md`
+- `/BUILDER/CVS_ARCHITECTURE_v3_3.md`
+- `/BUILDER/CVS_IMPLEMENTATION_v2_8.md`
 
-Cryptographic fingerprints are recorded in:
-- `/08_CANON/CANON_HASHES.md`
+`/BUILDER/` mirrors the canon set in the 512 repository (`BUILDERS/`). Superseded versions are kept with supersession headers as historical record: earlier versions in `/BUILDER/`, and the February–March 2026 snapshot in `/08_CANON/`.
+
+Sealed archive hashes for this repository are recorded in:
+- `/CANON_HASHES.md`
 
 Canonical versions are immutable.
 
@@ -362,7 +364,7 @@ CVS-EBI specifies:
 - witness runtime boundaries
 - replay validation flows
 - independent verification semantics
-- fail-open evidence behavior
+- witness fail-open evidence behavior
 
 CVS-EBI defines interface semantics only.
 
@@ -375,7 +377,7 @@ Directories:
 - `/diagrams/`
 - `/docs/`
 
-Canonical `/08_CANON/` documents always take precedence.
+Canonical `/BUILDER/` documents always take precedence.
 
 ---
 

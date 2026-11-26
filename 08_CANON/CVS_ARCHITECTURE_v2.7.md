@@ -3,6 +3,8 @@
 **Jonathan M. Watson | 512 / CVS Architecture**
 **Version 2.7 | February 2026**
 
+> **Superseded.** This version is superseded by `BUILDER/CVS_ARCHITECTURE_v3_3.md` (26 November 2026). `BUILDER/` is the canon home. The text below is retained unchanged as a historical record.
+
 ---
 
 ## §-1 Legal Notice and Limitation of Liability

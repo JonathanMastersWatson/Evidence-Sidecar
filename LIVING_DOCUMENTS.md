@@ -12,8 +12,8 @@ or pattern. They will not relax constraints — only clarify or tighten them.
 
 | Document | Location | Why Dynamic |
 |---|---|---|
-| `CVS_ARCHITECTURE` | `/BUILDERS/` | CTO/Board-level architecture reference. Version-bumped on content change. |
-| `CVS_IMPLEMENTATION` | `/BUILDERS/` | Engineer-level build reference. Version-bumped on content change. |
+| `CVS_ARCHITECTURE` | `/BUILDER/` | CTO/Board-level architecture reference. Version-bumped on content change. |
+| `CVS_IMPLEMENTATION` | `/BUILDER/` | Engineer-level build reference. Version-bumped on content change. |
 | `ANTI_DRIFT.md` | Repo root | Expanded as new drift patterns are identified. |
 | `CONFORMANCE.md` | Repo root | Updated as conformance criteria are clarified. |
 

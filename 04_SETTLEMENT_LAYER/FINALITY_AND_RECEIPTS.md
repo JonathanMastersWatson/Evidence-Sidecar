@@ -6,8 +6,8 @@ Cryptographic Verification Sidecar (CVS) specification.
 
 The canonical CVS specification is defined by:
 
-- `CVS_ARCHITECTURE_v2.7.md`
-- `CVS_IMPLEMENTATION_v2.2.md`
+- `BUILDER/CVS_ARCHITECTURE_v3_3.md`
+- `BUILDER/CVS_IMPLEMENTATION_v2_8.md`
 
 If conflict exists, the canonical specification governs.
 
@@ -90,7 +90,7 @@ Receipt generation MUST be:
 
 - asynchronous,
 - decoupled from execution,
-- fail-open.
+- witness fail-open.
 
 Settlement delay MUST NOT alter execution behavior.
 

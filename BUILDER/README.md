@@ -13,7 +13,7 @@ and how it relates to independently developed parallel systems.
 
 | Document | Audience | Purpose |
 |---|---|---|
-| `CVS_ARCHITECTURE_v3.3.md` | CTO / Board | What CVS is — the three-plane architecture, Evidence Object model, fail-open principle, open commons model |
+| `CVS_ARCHITECTURE_v3.3.md` | CTO / Board | What CVS is — the three-plane architecture, Evidence Object model, witness fail-open principle, open commons model |
 | `CVS_IMPLEMENTATION_v2.8.md` | Engineer | How to build a conformant CVS implementation — Access Plane, Interpretation Plane, integration patterns, conformance requirements |
 | `VCP_AND_CVS.md` | CTO / Architect | Parallel development acknowledgment — VeritasChain Protocol (VCP) and CVS are independent parallel developments; priority and differentiators documented |
 | `512_CVS_ENTERPRISE_v1_2.md` | CTO / CFO / Board | Enterprise executive brief — the execution boundary problem and what 512/CVS resolves |

@@ -1,6 +1,6 @@
 # Executive Summary
 
-This repository defines a reference architecture for **independent, fail-open evidence systems**.
+This repository defines a reference architecture for **independent, witness fail-open evidence systems**.
 
 It describes how complex digital systems can produce verifiable, court-defensible evidence of what occurred — without interrupting execution, exposing sensitive data, or concentrating authority.
 
@@ -41,9 +41,9 @@ It witnesses.
 
 ---
 
-## Fail-Open by Design
+## Witness Fail-Open by Design
 
-The sidecar is explicitly **fail-open**.
+The sidecar is explicitly **witness fail-open**.
 
 If the evidence system fails:
 - the underlying system continues operating,

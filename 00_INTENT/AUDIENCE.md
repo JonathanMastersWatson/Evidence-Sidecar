@@ -21,7 +21,7 @@ For this audience, the repository provides:
 
 - clear architectural constraints,
 - failure mode analysis,
-- non-negotiable principles (e.g., fail-open),
+- non-negotiable principles (e.g., witness fail-open),
 - and implementable patterns that do not interfere with execution.
 
 Engineering readers should be able to design compliant systems without ambiguity or philosophical interpretation.
@@ -61,7 +61,7 @@ For this audience, the repository explains:
 
 - why independent evidence reduces tail risk,
 - how costs are bounded and predictable,
-- why fail-open design limits operational exposure,
+- why witness fail-open design limits operational exposure,
 - and how evidence infrastructure aligns with insurability.
 
 Financial readers should understand why this architecture exists and how it functions as a qualifying control, even without technical depth.

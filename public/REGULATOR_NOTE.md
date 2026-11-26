@@ -25,7 +25,7 @@ This architecture avoids that tradeoff.
 The evidence sidecar is:
 
 - independent of execution,
-- fail-open by design,
+- witness fail-open by design,
 - non-authoritative,
 - and externally verifiable.
 

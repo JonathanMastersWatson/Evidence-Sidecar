@@ -308,6 +308,14 @@ HASH_MISMATCH
 RUNTIME_RESTART
 CHAIN_CONTINUITY_BREAK
 
+These values are the witness-layer vocabulary. The gate-layer gap
+record for a dead-gate period (`observation_point: validation_gap`,
+`512_IMPLEMENTATION v3.5 §5.3`) carries its own `gap_reason`
+vocabulary, defined there. The two are not interchangeable, and
+this list does not change to absorb it. See
+`02_EVIDENCE_MODEL/GATE_OUTPUT_MATRIX.md` §Two gap_reason
+Vocabularies.
+
 ### `gap_start`
 
 Timestamp indicating when the witness-layer gap began. Nullable.
@@ -348,11 +356,13 @@ not invariant failure):
 }
 ```
 
-In production, this condition triggers the infrastructure-failure
-handler, which produces Evaluation-Unavailable DENY — the commit
-path remains closed. See
+In production, a running gate that returns this result has failed
+open as transparent denial: an honest-null DENY — the commit path
+remains closed. See
 `512-core/KERNEL/I6_CONSTITUTIONAL_ELABORATION.md §7, §11` (512 repository). The witness
-records the DENY Evidence Object and CVS sidecar emits a gap record.
+records the DENY Evidence Object. An honest-null DENY is a decision
+and produces no gap record; a gap record is emitted only for a
+dead-gate period, when the gate issues nothing.
 
 ---
 

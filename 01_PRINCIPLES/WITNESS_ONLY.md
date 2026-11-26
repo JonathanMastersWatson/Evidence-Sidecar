@@ -43,7 +43,7 @@ The sidecar retains authority only over:
 
 - evidence generation
 - evidence integrity
-- evidence availability (subject to fail-open constraints)
+- evidence availability (subject to witness fail-open constraints)
 
 Any architecture that allows the sidecar to influence system authority violates this principle.
 

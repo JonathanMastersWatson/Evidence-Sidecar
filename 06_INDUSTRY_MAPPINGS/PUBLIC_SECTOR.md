@@ -116,7 +116,7 @@ Public sector systems operate under:
 - records retention requirements,
 - and procedural fairness standards.
 
-Fail-open evidence sidecars support these requirements without interfering with governance.
+Witness fail-open evidence sidecars support these requirements without interfering with governance.
 
 ---
 

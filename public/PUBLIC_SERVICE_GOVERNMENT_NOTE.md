@@ -30,11 +30,11 @@ It separates observation from authority.
 
 ---
 
-## Fail-Open Matters in Public Services
+## Witness Fail-Open Matters in Public Services
 
 Public systems must remain available.
 
-The sidecar is explicitly fail-open, ensuring that:
+The sidecar is explicitly witness fail-open, ensuring that:
 
 - service delivery is never blocked,
 - evidence systems do not become points of failure,
