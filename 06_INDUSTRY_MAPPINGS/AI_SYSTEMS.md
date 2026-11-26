@@ -147,7 +147,7 @@ Emerging AI regulation increasingly demands:
 - auditability,
 - and accountability.
 
-Fail-open evidence sidecars provide these properties without constraining innovation.
+Witness fail-open evidence sidecars provide these properties without constraining innovation.
 
 ---
 

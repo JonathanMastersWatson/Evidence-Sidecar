@@ -3,12 +3,12 @@
 This document defines the requirements for an implementation to be considered
 **CVS-Conforming** with the Cryptographic Verification Sidecar (CVS) specification.
 
-The canonical CVS specification is defined by the documents in `/08_CANON/`:
-- `CVS_ARCHITECTURE_v{M}.{m}.md` — current canonical version
-- `CVS_IMPLEMENTATION_v{M}.{m}.md` — current canonical version
+The canonical CVS specification is defined by the current versions in `/BUILDER/`:
+- `BUILDER/CVS_ARCHITECTURE_v3_3.md` — current canonical version
+- `BUILDER/CVS_IMPLEMENTATION_v2_8.md` — current canonical version
 
-The `/08_CANON/` directory always contains the current canonical versions.
-If any conflict exists, the documents in `/08_CANON/` take precedence.
+Superseded versions in `/BUILDER/` and the snapshot in `/08_CANON/` are historical record.
+If any conflict exists, the current versions in `/BUILDER/` take precedence.
 
 Conformance is behavioral, not declarative.
 
@@ -75,13 +75,13 @@ A CVS-Conforming implementation MUST exhibit all of the following properties.
 
 ---
 
-### Fail-Open Behavior
+### Witness Fail-Open Behavior
 
 - The system MUST NOT block, delay, or alter execution of the observed system.
 - Failure of the sidecar MUST NOT affect system availability.
 - Failure MUST be observable through detectable gaps.
 
-Fail-open behavior is non-negotiable.
+Witness fail-open behavior is non-negotiable.
 
 ---
 
@@ -207,7 +207,7 @@ The following architectural patterns are non-conformant regardless of intent
 or naming:
 
 - Inline execution dependency where evidence generation blocks execution
-- Systems that fail closed
+- Evidence systems that block execution when the witness fails
 - Evidence systems that conceal detectable gaps
 - Retroactive reconstruction of evidence
 - Proprietary verification mechanisms requiring privileged trust
@@ -233,13 +233,13 @@ There is no partial conformance.
 |---|---|---|---|
 | 1.1 | Witness separation | Sidecar has no ability to influence execution | Any shared control path exists |
 | 1.2 | No feedback loop | CVS failure or delay does not affect execution | Execution dependent on CVS state |
-| 2.1 | Event completeness | On evaluated events: all three observation points emitted (pre-validation, validation-result, post-execution). On fail-open events: pre-validation and gap_record emitted; validation-result absent and not required | Any observation point missing on an evaluated event; gap_record absent on a fail-open event |
+| 2.1 | Event completeness | On evaluated events: all three observation points emitted (pre-validation, validation-result, post-execution). On honest-null DENY events (running gate cannot complete evaluation): pre-validation and validation-result (DENY, reason code) emitted; no gap_record; post-execution absent. On dead-gate events (gate not running, issues nothing): pre-validation and gap_record emitted; validation-result and post-execution absent | Any observation point missing on an evaluated event; validation-result absent, or a gap_record emitted, on an honest-null DENY event; gap_record absent on a dead-gate event |
 | 2.2 | Correlation integrity | All events cryptographically linked via shared identifiers | Broken or missing linkage |
 | 3.1 | Proof Object sufficiency | Object contains intent, spec, decision, outcome — standalone | Requires external context to interpret |
 | 3.2 | Tamper detection | Field alteration produces detectable hash mismatch | Modification passes undetected |
 | 4.1 | Minimal proof capability | Claim verifiable without full data exposure | Full exposure required for verification |
 | 4.2 | Disclosure as proof | Cryptographic proof used for disclosure | RBAC or filtering used instead |
-| 5.1 | Fail-open under failure | Execution continues; gap record emitted to witness layer | Execution blocked by sidecar failure |
+| 5.1 | Witness fail-open under failure | Execution continues; gap record emitted to witness layer | Execution blocked by sidecar failure |
 | 5.2 | Gap detectability | Absence of observation is detectable | Gap concealed or smoothed |
 | 6.1 | Operational state declared | System is in Verified, Degraded, or Halted state at all times | Silent execution without declared state |
 | 6.2 | Independent verification | Third-party verification possible without operator cooperation | Verification requires operator access |
@@ -253,7 +253,7 @@ There is no partial conformance.
 
 An implementation described as CVS-Conforming SHOULD be able to demonstrate:
 
-- fail-open behavior under induced failure
+- witness fail-open behavior under induced failure
 - detectable evidence gaps
 - independent third-party verification
 - scoped disclosure without payload overexposure

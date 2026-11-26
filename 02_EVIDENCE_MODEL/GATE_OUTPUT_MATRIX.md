@@ -23,11 +23,16 @@ The gate produces exactly two output values:
 
 There is no third gate output value.
 
-When the gate cannot complete evaluation, the infrastructure-failure
-handler produces **DENY** (deny_cause: evaluation_unavailable).
-The commit path remains closed. The CVS sidecar records the
-unavailability period as an **evidence chain gap**. That gap record
-is a CVS sidecar record — not a gate output.
+When a running gate cannot complete evaluation, it fails open as
+transparent denial: it returns an **honest-null DENY**
+(deny_cause: evaluation_unavailable) that names its reason code.
+The commit path remains closed. The DENY is a gate decision and is
+witnessed as a DENY Evidence Object — not as a gap.
+
+When the gate is not running, it issues nothing. With no ALLOW,
+nothing commits: the commit path holds and records the hold as its
+own act. The CVS sidecar records the period as an **evidence chain
+gap**. That gap record is a CVS sidecar record — not a gate output.
 
 ---
 
@@ -37,7 +42,8 @@ is a CVS sidecar record — not a gate output.
 |---|---|---|---|---|
 | **Normal — ALLOW** | Yes | Yes — all seven pass | Yes — ALLOW | Validation Result event emitted; Evidence Object contains ALLOW, spec hash, per-invariant pass results |
 | **Normal — DENY** | Yes | Yes — one or more fail | Yes — DENY | Validation Result event emitted; Evidence Object contains DENY, spec hash, per-invariant results, violated constraint detail |
-| **Evaluation-Unavailable DENY — gate unavailable** | No | No — evaluation did not begin or complete | Yes — DENY (evaluation_unavailable) | DENY Evidence Object emitted with failure cause and retry path; CVS sidecar emits gap record; commit path remains closed; execution does not proceed |
+| **Honest-null DENY — gate running, evaluation incomplete** | No | No — evaluation could not complete | Yes — DENY (evaluation_unavailable; reason code in `failure_cause`) | Validation Result event emitted; DENY Evidence Object emitted with reason code and retry path; no gap record; commit path remains closed; execution does not proceed |
+| **Dead gate — gate not running** | No | No — evaluation did not begin | No — the gate issued nothing | No Validation Result; commit path holds and records the hold (no ALLOW received); CVS sidecar emits gap record; execution does not proceed |
 | **Per-constraint unevaluated** | Yes (partial) | No — one or more constraints could not be evaluated due to missing input | Yes — DENY (or no overall result if gate cannot resolve) | Validation Result event emitted with unevaluated indicators per affected constraint; see §Per-Constraint Unevaluated below |
 | **Sidecar unavailable** | Gate state independent | Gate state independent | Gate result may exist locally | Witness layer gap in evidence chain; Evidence Objects queued locally; gap resolved on sidecar recovery |
 
@@ -82,40 +88,69 @@ Execution does not proceed. Commit path remains closed.
 
 ---
 
-### Evaluation-Unavailable DENY — Gate Unavailable
+### Honest-Null DENY — Gate Running, Evaluation Incomplete
 
-The gate is unavailable or evaluation timed out. Evaluation did
-not complete. The infrastructure-failure handler produces DENY
-(deny_cause: evaluation_unavailable). The commit path remains
-closed. Execution does not proceed.
+The gate is running but cannot complete evaluation: its self-check
+fails, no declaration is loaded, or required live inputs are
+missing. The gate fails open as transparent denial: it returns DENY
+and names its reason code. The commit path remains closed.
+Execution does not proceed.
 
 Gate emits: DENY (deny_cause: evaluation_unavailable)  
-Infrastructure-failure handler emits: DENY Evidence Object to witness layer  
-CVS sidecar emits: gap record containing:
-- `gap_start`: timestamp when gate became unavailable
-- `gap_end`: timestamp when gate recovered
-- `gap_duration_seconds`: duration of unavailability period
-- `gap_reason`: gate unavailable / evaluation timeout / other
-- `gate_output_during_gap`: deny_evaluation_unavailable
-- `spec_hash`: hash of constraint set that would have been evaluated
-
-**A gap record is not an ALLOW.** Constraint satisfaction was not
-established. The commit boundary held — execution did not proceed.
+Witness emits: Validation Result (Observation Point 2) containing the DENY
 
 The DENY Evidence Object contains:
 - `overall_result`: DENY
 - `deny_cause`: evaluation_unavailable
-- `failure_cause`: gate unavailable / evaluation timeout / other
+- `failure_cause`: the gate's reason code, verbatim —
+  `DENY-NULL-KERNEL-SELF-CHECK`, `DENY-NULL-NO-DECLARATION` or
+  `DENY-VI-LIVE-INPUTS-MISSING`
 - `retry_permitted`: true
 - `spec_hash`: hash of active compiled constraint set
 
-Validation Result (Observation Point 2) is present for this event
-and contains the Evaluation-Unavailable DENY. The gap record is
-a supplementary CVS sidecar record documenting the unavailability
-period.
+An honest-null DENY is a decision. It is witnessed as a DENY
+Evidence Object, never as a gap record.
 
-See `512-core/KERNEL/I6_CONSTITUTIONAL_ELABORATION.md` for the
-authoritative elaboration of the Evaluation-Unavailable DENY doctrine.
+A timeout from which the gate can still return is an honest-null
+DENY under the same reason codes. Where no answer reaches the
+caller, the dead-gate case below applies.
+
+---
+
+### Dead Gate — Gate Not Running
+
+The gate is not running: it has crashed, lost power, or cannot be
+reached. It issues nothing — no ALLOW and no DENY. With no ALLOW,
+nothing commits: the commit path holds and records the hold as its
+own act, with its cause named (no ALLOW received / gate
+unavailable). That record is never labelled a gate DENY. Execution
+does not proceed.
+
+Gate emits: nothing  
+Commit path records: the hold, with its cause  
+CVS sidecar emits: gap record containing:
+- `gap_start`: timestamp when gate became unavailable
+- `gap_end`: timestamp when gate recovered
+- `gap_duration_seconds`: duration of unavailability period
+- `gap_reason`: gate-layer gap vocabulary, not the witness-layer
+  list (see §Two gap_reason Vocabularies) — gate unavailable /
+  process crash / evaluation timeout (no answer reached the caller)
+- `gate_output_during_gap`: deny_evaluation_unavailable — frozen
+  schema vocabulary; in a gap record it records a commit-path hold,
+  not a gate output
+- `spec_hash`: hash of constraint set that would have been evaluated
+
+**A gap record is not an ALLOW.** Constraint satisfaction was not
+established. The commit boundary held — execution did not proceed.
+The period is a gap, never a governed period.
+
+No Validation Result is present for this period. The gap record is
+the witness layer's record of it.
+
+See `512-core/KERNEL/I6_CONSTITUTIONAL_ELABORATION.md §7, §11` (512 repository) for the
+authoritative elaboration of gate fail-open (transparent denial)
+and the commit path.
+
 ---
 
 ### Per-Constraint Unevaluated
@@ -124,7 +159,8 @@ The gate was functioning. Evaluation began. One or more specific
 constraints could not be evaluated because a required input was
 unavailable during context binding.
 
-This is distinct from fail-open. The gate did not fail. A specific
+This is distinct from gate fail-open (transparent denial) and from
+a dead gate. The gate was running and evaluation began. A specific
 constraint input was missing.
 
 Gate behaviour: depends on `failure_mode_on_missing_input` declared
@@ -160,7 +196,7 @@ Gate behaviour: unaffected — the gate is structurally independent
 of the sidecar. ALLOW or DENY is produced normally.
 
 Witness behaviour: Evidence Objects are queued locally by the
-fail-open handler. When the sidecar recovers, queued objects are
+witness (witness fail-open). When the sidecar recovers, queued objects are
 forwarded and the gap in the evidence chain is resolved.
 
 If local queuing also fails: an evidence chain gap is recorded
@@ -196,25 +232,43 @@ An ALLOW result is only valid when all seven invariants were
 evaluated and all seven passed. An ALLOW with any unevaluated
 constraint is a non-conformant result.
 
-**Rule 5 — Gap records confirm the commit boundary held.**
-Under the Evaluation-Unavailable DENY doctrine, execution does
-not proceed during gate unavailability. The gap record documents
-the unavailability period and confirms that DENY was produced
-and the commit path remained closed — not that execution occurred
-without evaluation.
+**Rule 5 — Dead-gate gap records confirm the commit boundary held.**
+During a dead-gate period the gate issues nothing, and with no
+ALLOW nothing commits. The gap record documents the period and
+confirms that the commit path held — not that execution occurred
+without evaluation, and not that the gate produced a DENY. An
+honest-null DENY produces no gap record.
+
+---
+
+## Two gap_reason Vocabularies
+
+`gap_reason` appears in two different records, with two
+vocabularies that are not interchangeable:
+
+- **Witness-layer gaps** — the Evidence Object's `gap_reason` field
+  (`evidence-spec/EVIDENCE_OBJECT_SCHEMA.md`). Its enumerated list
+  covers gaps in the witness's own continuity, availability,
+  anchoring or emission.
+- **Gate-layer gaps** — the CVS sidecar gap record for a dead-gate
+  period (`observation_point: validation_gap`, `512_IMPLEMENTATION
+  v3.5 §5.3`). Its `gap_reason` names why the gate issued nothing.
+
+A value from one vocabulary is not valid in the other. This
+document extends neither list.
 
 ---
 
 ## Relationship to Other Documents
 
-- `ANTI_DRIFT.md §1.1` — gate output model and fail-open
-  behaviour defined
-- `ANTI_DRIFT.md §2.1` — observation point model and fail-open
-  observation path
+- `ANTI_DRIFT.md §1.1` — gate output model and gate fail-open
+  (transparent denial) behaviour defined
+- `ANTI_DRIFT.md §2.1` — observation point model for honest-null
+  DENY and dead-gate events
 - `02_EVIDENCE_MODEL/PROOF_OBJECT_INTEGRITY.md` — Element 3
   (Decision Record) and per-constraint unevaluated semantics
 - `CONFORMANCE.md` test 2.1 — event completeness requirements
-  for evaluated and fail-open events
+  for evaluated, honest-null DENY and dead-gate events
 - `512-main/512-ops/COMMIT_BOUNDARY_REFERENCE.md §4` — gate
   binary output model from the enforcement layer perspective
 - `512-main/LAYER_REFERENCE.md` — what each layer produces and

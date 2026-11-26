@@ -1,22 +1,24 @@
-# Fail-Open Principle
+# Witness Fail-Open Principle
 
 The Cryptographic Verification Sidecar (CVS) defined in this repository
-MUST operate in fail-open mode.
+MUST operate in witness fail-open mode.
 
-Fail-open behavior is a foundational, non-negotiable architectural constraint.
+Witness fail-open behavior is a foundational, non-negotiable architectural constraint.
 
 The canonical CVS specification is defined by:
 
-- `CVS_ARCHITECTURE_v2.7.md`
-- `CVS_IMPLEMENTATION_v2.2.md`
+- `BUILDER/CVS_ARCHITECTURE_v3_3.md`
+- `BUILDER/CVS_IMPLEMENTATION_v2_8.md`
 
 If conflict exists, the canonical specification governs.
+
+> `00_INTENT/FAIL_OPEN_RESOLUTION.md` is a historical record (June 2026). Its final position on gate failure is superseded by the rulings of 2026-11-26: gate fail-open is transparent denial (`512-core/KERNEL/I6_CONSTITUTIONAL_ELABORATION.md §7`, 512 repository). This document concerns witness fail-open only.
 
 ---
 
 ## Definition
 
-A system is fail-open if, upon failure of the CVS:
+A system is witness fail-open if, upon failure of the CVS:
 
 - the observed system continues operating normally,
 - no execution path is blocked,
@@ -41,7 +43,7 @@ Evidence systems that interfere with execution are:
 - architecturally unstable,
 - economically indefensible.
 
-Fail-open is a prerequisite for adoption.
+Witness fail-open is a prerequisite for adoption.
 
 ---
 
@@ -68,7 +70,7 @@ and is non-conformant.
 
 ## Failure Modes
 
-Fail-open behavior MUST hold under failure conditions including:
+Witness fail-open behavior MUST hold under failure conditions including:
 
 - power loss
 - network partition
@@ -78,7 +80,7 @@ Fail-open behavior MUST hold under failure conditions including:
 - key rotation failure
 - resource exhaustion
 
-In all cases:
+In all cases of CVS failure:
 
 - execution continues,
 - failures are recorded when possible,
@@ -88,7 +90,7 @@ In all cases:
 
 ## Observable Absence
 
-Fail-open does not imply silent failure.
+Witness fail-open does not imply silent failure.
 
 When the sidecar is unavailable, the absence MUST be observable through:
 
@@ -103,7 +105,7 @@ A visible gap is acceptable.
 
 ## Engineering Implications
 
-To satisfy fail-open requirements:
+To satisfy witness fail-open requirements:
 
 - evidence generation MUST be asynchronous,
 - settlement MUST be decoupled from execution,
@@ -117,7 +119,7 @@ before execution are non-conformant.
 
 ## Non-Conformant Patterns
 
-The following architectural patterns violate the fail-open constraint:
+The following evidence-system patterns violate the witness fail-open constraint:
 
 - inline cryptographic signing within execution flow,
 - synchronous ledger writes required for output,
@@ -127,11 +129,13 @@ The following architectural patterns violate the fail-open constraint:
 
 Such designs transform witnesses into authorities.
 
+These patterns concern the evidence layer. A Commit Gate that holds the commit path is not an evidence system and is outside this constraint.
+
 ---
 
 ## Scope Limitation
 
-Fail-open is an architectural constraint.
+Witness fail-open is an architectural constraint.
 
 It does not:
 
@@ -146,7 +150,7 @@ It preserves separation between execution and witness.
 
 ## Summary
 
-Fail-open ensures:
+Witness fail-open ensures:
 
 - systems remain live under failure,
 - evidence production never becomes a blocking dependency,
@@ -154,4 +158,4 @@ Fail-open ensures:
 
 A witness that can stop a system is no longer a witness.
 
-Fail-open is not optional.
+Witness fail-open is not optional.

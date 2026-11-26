@@ -35,7 +35,7 @@ Failure may be partial or total.
 
 ---
 
-## Fail-Open Enforcement
+## Witness Fail-Open Enforcement
 
 Upon sidecar failure:
 
@@ -43,7 +43,7 @@ Upon sidecar failure:
 - no execution path may be blocked,
 - no output may be delayed or altered.
 
-The sidecar has no authority to fail closed.
+The sidecar has no authority to block execution when it fails.
 
 ---
 

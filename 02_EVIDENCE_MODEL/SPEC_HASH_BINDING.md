@@ -134,5 +134,5 @@ binding lifecycle from the evidence chain itself.
 - `PROOF_OBJECT_INTEGRITY.md` — defines Element 2 (Spec Hash) requirements
 - `CONFORMANCE.md` — test 3.1 and 3.2 govern Proof Object conformance
 
-The canonical CVS specification (`CVS_ARCHITECTURE_v2.7.md`) governs
+The canonical CVS specification (`BUILDER/CVS_ARCHITECTURE_v3_3.md`) governs
 where any conflict exists.

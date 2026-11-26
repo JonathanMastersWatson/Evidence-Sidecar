@@ -149,7 +149,7 @@ Market regulators require:
 - fairness,
 - and post-event reconstruction.
 
-Fail-open evidence sidecars satisfy these needs without interfering with market function.
+Witness fail-open evidence sidecars satisfy these needs without interfering with market function.
 
 ---
 

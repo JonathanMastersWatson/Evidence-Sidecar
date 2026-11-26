@@ -5,8 +5,8 @@ the Cryptographic Verification Sidecar (CVS).
 
 The canonical CVS specification is defined by:
 
-- `CVS_ARCHITECTURE_v2.7.md`
-- `CVS_IMPLEMENTATION_v2.2.md`
+- `BUILDER/CVS_ARCHITECTURE_v3_3.md`
+- `BUILDER/CVS_IMPLEMENTATION_v2_8.md`
 
 If conflict exists, the canonical specification governs.
 
@@ -33,7 +33,7 @@ Adoption should:
 - preserve existing system behavior,
 - introduce no new execution dependencies,
 - avoid mandatory disclosure commitments,
-- remain fail-open at every stage.
+- remain witness fail-open at every stage.
 
 Evidence is added alongside systems, not inside them.
 
@@ -74,7 +74,7 @@ Actions:
 
 Outcomes:
 
-- confidence in fail-open behavior,
+- confidence in witness fail-open behavior,
 - confidence in transparent failure reporting.
 
 No external dependencies are introduced.

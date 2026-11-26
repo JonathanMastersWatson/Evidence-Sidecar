@@ -5,6 +5,8 @@
 **March 2026 — Version 2.2**
 **github.com/JonathanMastersWatson/Evidence-Sidecar**
 
+> **Superseded.** This version is superseded by `BUILDER/CVS_IMPLEMENTATION_v2_8.md` (26 November 2026). `BUILDER/` is the canon home. The text below is retained unchanged as a historical record.
+
 *This document is a technical reference architecture, not a deployable product.*
 *Its authority derives from constraints, not control.*
 

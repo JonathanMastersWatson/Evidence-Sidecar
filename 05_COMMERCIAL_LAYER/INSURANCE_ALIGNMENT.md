@@ -1,6 +1,6 @@
 # Insurance Alignment
 
-This document explains how independent, fail-open evidence infrastructure aligns with insurance underwriting, claims handling, and risk pricing.
+This document explains how independent, witness fail-open evidence infrastructure aligns with insurance underwriting, claims handling, and risk pricing.
 
 The goal is to make the evidentiary value legible to insurers without turning the sidecar into a compliance authority.
 
@@ -43,7 +43,7 @@ Independent evidence sidecars can be treated as a **qualifying control** because
 - are resistant to insider modification,
 - and can be verified independently.
 
-Fail-open behavior matters because it prevents the control itself from creating operational risk.
+Witness fail-open behavior matters because it prevents the control itself from creating operational risk.
 
 ---
 
@@ -117,4 +117,4 @@ Insurance does not require perfect systems.
 
 It requires provable systems.
 
-Independent, fail-open evidence reduces uncertainty, accelerates claims resolution, and materially improves insurability without introducing operational fragility.
+Independent, witness fail-open evidence reduces uncertainty, accelerates claims resolution, and materially improves insurability without introducing operational fragility.

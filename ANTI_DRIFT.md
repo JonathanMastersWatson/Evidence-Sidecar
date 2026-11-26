@@ -34,9 +34,13 @@ CVS-specific constraints.
 - Enforces pre-committed constraints deterministically
 - Produces binary output only: ALLOW or DENY
 - Contains no interpretation, discretion, or state accumulation
-- When evaluation cannot complete: infrastructure-failure handler
-  produces DENY (evaluation_unavailable); commit path remains closed;
-  execution does not proceed; CVS sidecar records gap record
+- When a running gate cannot complete evaluation: it fails open as
+  transparent denial — an honest-null DENY (evaluation_unavailable)
+  naming its reason code; commit path remains closed; execution does
+  not proceed; witnessed as a DENY Evidence Object, not as a gap
+- When the gate is not running: it issues nothing; with no ALLOW,
+  nothing commits; the commit path holds and records the hold;
+  CVS sidecar records a gap record
 
 ### 1.2 Witness Layer (CVS)
 
@@ -45,7 +49,9 @@ CVS-specific constraints.
 - Has no ability to influence execution
 - Is independently verifiable
 - Records ALLOW or DENY results from the gate, and classifies
-  ungoverned periods as evidence chain gaps
+  both kinds of gap as evidence chain gaps: ungoverned periods
+  (execution with no gate decision) and dead-gate periods (the gate
+  issued nothing and nothing executed)
 
 ### 1.3 Interpretation Layer (External)
 
@@ -80,12 +86,20 @@ CVS emits exactly three event types per evaluated execution:
 2. **Validation Result** — constraint evaluation outcome (ALLOW or DENY)
 3. **Post-Execution** — actual execution outcome
 
-On Evaluation-Unavailable DENY events — where the gate cannot
-complete evaluation:
+On honest-null DENY events — where a running gate cannot complete
+evaluation:
 
 - Pre-Validation is emitted
-- Validation Result is emitted — containing DENY (evaluation_unavailable)
-- CVS sidecar emits a gap record documenting the unavailability period
+- Validation Result is emitted — containing DENY (evaluation_unavailable),
+  with the gate's reason code in `failure_cause`
+- No gap record is emitted — an honest-null DENY is a decision, not a gap
+- Post-Execution is absent — execution did not proceed
+
+On dead-gate events — where the gate is not running and issues nothing:
+
+- Pre-Validation is emitted
+- Validation Result is absent — the gate issued no decision
+- CVS sidecar emits a gap record documenting the period
 - Post-Execution is absent — execution did not proceed
 
 These events are:
@@ -109,7 +123,7 @@ The following are non-conformant:
 - Systems that substitute logging for structured event emission
 
 A system that does not emit all three event types for every evaluated
-execution, or that does not emit a gap record for every fail-open
+execution, or that does not emit a gap record for every dead-gate
 event, is not CVS-Conforming.
 
 ---
@@ -456,5 +470,5 @@ Neither supersedes the other.
 - `512-main/LAYER_REFERENCE.md` — authoritative three-layer semantic
   firewall (Kernel / Commit Boundary / Witness Layer)
 
-The canonical CVS specification in `/08_CANON/` governs where any
+The canonical CVS specification in `/BUILDER/` governs where any
 conflict exists.

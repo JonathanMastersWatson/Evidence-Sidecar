@@ -5,8 +5,8 @@ Cryptographic Verification Sidecar (CVS) specification.
 
 The canonical CVS specification is defined by:
 
-- `CVS_ARCHITECTURE_v2.7.md`
-- `CVS_IMPLEMENTATION_v2.2.md`
+- `BUILDER/CVS_ARCHITECTURE_v3_3.md`
+- `BUILDER/CVS_IMPLEMENTATION_v2_8.md`
 
 If conflict exists, the canonical specification governs.
 
@@ -55,7 +55,7 @@ Within CVS:
 - Evidence may be batched.
 - Compact commitments may be anchored publicly.
 
-Settlement is asynchronous and fail-open.
+Settlement is asynchronous and witness fail-open.
 
 Execution MUST NOT depend on settlement availability.
 
@@ -155,4 +155,4 @@ The settlement layer witnesses that evidence existed.
 
 It does not determine what evidence means.
 
-If settlement is unavailable, execution continues — and evidence waits.
+If settlement is unavailable, execution continues (witness fail-open) — and evidence waits.

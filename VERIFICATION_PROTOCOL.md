@@ -226,5 +226,5 @@ It is not produced by the system being verified.
 - `02_EVIDENCE_MODEL/PROOF_OBJECT_INTEGRITY.md` — sufficiency requirements
 - `04_SETTLEMENT_LAYER/LEDGER_REQUIREMENTS.md` — ledger anchor requirements
 
-The canonical CVS specification (`CVS_ARCHITECTURE_v2.7.md`) governs
+The canonical CVS specification (`BUILDER/CVS_ARCHITECTURE_v3_3.md`) governs
 where any conflict exists.

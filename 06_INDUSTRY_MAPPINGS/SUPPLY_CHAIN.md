@@ -139,7 +139,7 @@ Many supply chains operate under:
 - environmental controls,
 - or provenance requirements.
 
-Fail-open evidence supports auditability without operational disruption.
+Witness fail-open evidence supports auditability without operational disruption.
 
 ---
 
