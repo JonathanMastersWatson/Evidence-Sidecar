@@ -159,16 +159,16 @@ The gate was functioning. Evaluation began. One or more specific
 constraints could not be evaluated because a required input was
 unavailable during context binding.
 
-This is distinct from gate fail-open (transparent denial) and from
-a dead gate. The gate was running and evaluation began. A specific
-constraint input was missing.
-
 Gate behaviour: depends on `failure_mode_on_missing_input` declared
 in the compiled constraint:
-- If `DENY`: gate produces DENY; the unevaluated constraint is
-  recorded as the violated constraint
-- If `UNEVALUATED`: constraint is recorded as unevaluated; overall
-  result depends on whether remaining constraints produced ALLOW
+- If `DENY`: the gate returns an honest-null DENY under
+  `DENY-VI-LIVE-INPUTS-MISSING` — gate fail-open (transparent
+  denial), as in §Honest-Null DENY above. The unevaluated
+  constraint is recorded as the violated constraint.
+- If `UNEVALUATED`: the constraint is recorded as unevaluated. This
+  is distinct from an honest-null DENY, and the overall result is
+  never ALLOW: an ALLOW requires every constraint evaluated and
+  satisfied (Rule 4).
 
 Witness emits: Validation Result containing unevaluated indicators
 per affected constraint.
