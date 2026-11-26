@@ -7,6 +7,8 @@ Version 1.1 | June 2026
 Audience:** CTO · CFO · CISO · Board · Underwriters
 **Status:** Enterprise Reference
 
+> **Superseded.** This version is superseded by `512_CVS_ENTERPRISE_v1_2.md` (26 November 2026). For Invariant 6, the governing reference is `512-core/KERNEL/I6_CONSTITUTIONAL_ELABORATION.md` (v3.0). The text below is retained unchanged as a historical record.
+
 ---
 
 *This document is not a technical specification. It is a structural diagnosis. It explains why existing governance and compliance mechanisms fail at machine speed, what the consequential exposure is, and what a minimal, deterministic execution boundary looks like in enterprise terms.*

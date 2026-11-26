@@ -8,7 +8,7 @@ conditions are met.
 ## Plane Separation
 
 - [ ] CVS operates within the Capture Plane only —
-      `CVS_ARCHITECTURE_v3.2 §2.2`
+      `CVS_ARCHITECTURE_v3.3 §2.2`
 - [ ] The Capture Plane has no inbound connections from the
       Access or Interpretation Planes
 - [ ] The Access Plane exposes read-only interfaces only — no
@@ -101,7 +101,7 @@ conditions are met.
 - [ ] Merkle inclusion verification is supported
 - [ ] Chain continuity verification is supported
 - [ ] Cross-organisation validation profile declares both profile
-      departures from `CVS_ARCHITECTURE_v3.2 §5.2`
+      departures from `CVS_ARCHITECTURE_v3.3 §5.2`
 
 ---
 
