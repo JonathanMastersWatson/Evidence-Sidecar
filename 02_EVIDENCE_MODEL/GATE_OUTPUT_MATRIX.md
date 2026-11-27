@@ -252,7 +252,7 @@ vocabularies that are not interchangeable:
   anchoring or emission.
 - **Gate-layer gaps** — the CVS sidecar gap record for a dead-gate
   period (`observation_point: validation_gap`, `512_IMPLEMENTATION
-  v3.5 §5.3`). Its `gap_reason` names why the gate issued nothing.
+  v3.6 §5.3`). Its `gap_reason` names why the gate issued nothing.
 
 A value from one vocabulary is not valid in the other. This
 document extends neither list.

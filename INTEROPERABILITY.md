@@ -6,8 +6,8 @@ evidence without shared control or coordination.
 
 The canonical CVS specification is defined by:
 
-- `BUILDER/CVS_ARCHITECTURE_v3_3.md`
-- `BUILDER/CVS_IMPLEMENTATION_v2_8.md`
+- `BUILDER/CVS_ARCHITECTURE_v3_4.md`
+- `BUILDER/CVS_IMPLEMENTATION_v2_9.md`
 
 If conflict exists, the canonical specification governs.
 

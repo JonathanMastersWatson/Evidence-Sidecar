@@ -9,7 +9,7 @@ Evidence that cannot be hashed reproducibly is not CVS-EBI conformant.
 
 This document defines the serialization rules for this profile. Where
 these rules depart from the canonical CVS serialization specification
-(`CVS_ARCHITECTURE_v3.3 §5.2`), the departure is declared explicitly.
+(`CVS_ARCHITECTURE_v3.4 §5.2`), the departure is declared explicitly.
 Cross-organisation verifiers must be supplied a validation profile
 declaring these departures before verification is attempted.
 
@@ -27,7 +27,7 @@ Required rules:
 4. No comments.
 5. **Nullable fields are present with explicit `null` values** — they
    are not omitted. This is a declared departure from
-   `CVS_ARCHITECTURE_v3.3 §5.2`, which specifies optional fields are
+   `CVS_ARCHITECTURE_v3.4 §5.2`, which specifies optional fields are
    omitted entirely. This profile retains explicit nulls to preserve
    a stable, predictable schema surface across all decision cases.
    Cross-organisation validators must be informed of this departure.
@@ -51,7 +51,7 @@ To calculate `evidence_hash`:
 
 The `witness_attestation` block is included in the hash input.
 The signature is computed over the `evidence_object_id`, not the
-full Evidence Object. See `CVS_ARCHITECTURE_v3.3 §3.5` for the
+full Evidence Object. See `CVS_ARCHITECTURE_v3.4 §3.5` for the
 full signing sequence.
 
 ---
@@ -150,7 +150,7 @@ cooperation — the public key is available independently.
 
 Valid signing algorithms: `ECDSA-secp256k1`, `ECDSA-secp256r1`,
 `RSA-2048`, `RSA-4096`, `EdDSA-Ed25519`. Proprietary signing schemes
-are not conformant per `CVS_ARCHITECTURE_v3.3 §5.2`.
+are not conformant per `CVS_ARCHITECTURE_v3.4 §5.2`.
 
 ---
 
@@ -188,7 +188,7 @@ Evidence Object is non-conformant.
 ## Cross-Organisation Validation Profile Requirements
 
 When supplying an Evidence Object for cross-organisation verification,
-the following departures from `CVS_ARCHITECTURE_v3.3 §5.2` must be
+the following departures from `CVS_ARCHITECTURE_v3.4 §5.2` must be
 declared in the accompanying validation profile:
 
 1. Nullable fields are present as explicit `null` rather than omitted.

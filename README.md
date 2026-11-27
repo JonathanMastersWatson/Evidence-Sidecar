@@ -273,8 +273,8 @@ Read:
 
 ## Engineers
 Read:
-- `/BUILDER/CVS_ARCHITECTURE_v3_3.md`
-- `/BUILDER/CVS_IMPLEMENTATION_v2_8.md`
+- `/BUILDER/CVS_ARCHITECTURE_v3_4.md`
+- `/BUILDER/CVS_IMPLEMENTATION_v2_9.md`
 
 ## Vendors and Architects
 Read:
@@ -292,8 +292,8 @@ Read:
 
 The canonical CVS specification is defined exclusively by the current versions in `/BUILDER/`:
 
-- `/BUILDER/CVS_ARCHITECTURE_v3_3.md`
-- `/BUILDER/CVS_IMPLEMENTATION_v2_8.md`
+- `/BUILDER/CVS_ARCHITECTURE_v3_4.md`
+- `/BUILDER/CVS_IMPLEMENTATION_v2_9.md`
 
 `/BUILDER/` mirrors the canon set in the 512 repository (`BUILDERS/`). Superseded versions are kept with supersession headers as historical record: earlier versions in `/BUILDER/`, and the February–March 2026 snapshot in `/08_CANON/`.
 

@@ -5,6 +5,8 @@
 **Canonical Repository:** github.com/JonathanMastersWatson/512
 **Canonical Kernel Commitment:** SHA-256: `7B08C024B77A24830C15E7952D6E54BED383AA960F4C74A71FF95CE51F4D80F5`
 
+> **Superseded.** This version is superseded by `512_ARCHITECTURE_v4_1.md` (27 November 2026), which adds the reference implementations' as-built status and divergence notes. The text below is retained unchanged as a historical record.
+
 ---
 
 ## §-1 Legal Notice and Limitation of Liability
