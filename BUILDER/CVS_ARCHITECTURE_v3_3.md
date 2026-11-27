@@ -3,6 +3,8 @@
 **Jonathan M. Watson | 512 / CVS Architecture**
 **Version 3.3 | November 2026**
 
+> **Superseded.** This version is superseded by `CVS_ARCHITECTURE_v3_4.md` (27 November 2026), which adds the reference implementations' as-built status and divergence notes. The text below is retained unchanged as a historical record.
+
 ---
 
 ## §-1 Legal Notice, License, and Limitation of Liability

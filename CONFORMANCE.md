@@ -4,8 +4,8 @@ This document defines the requirements for an implementation to be considered
 **CVS-Conforming** with the Cryptographic Verification Sidecar (CVS) specification.
 
 The canonical CVS specification is defined by the current versions in `/BUILDER/`:
-- `BUILDER/CVS_ARCHITECTURE_v3_3.md` — current canonical version
-- `BUILDER/CVS_IMPLEMENTATION_v2_8.md` — current canonical version
+- `BUILDER/CVS_ARCHITECTURE_v3_4.md` — current canonical version
+- `BUILDER/CVS_IMPLEMENTATION_v2_9.md` — current canonical version
 
 Superseded versions in `/BUILDER/` and the snapshot in `/08_CANON/` are historical record.
 If any conflict exists, the current versions in `/BUILDER/` take precedence.

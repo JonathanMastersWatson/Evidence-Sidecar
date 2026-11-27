@@ -8,7 +8,7 @@ emits deterministic CVS Evidence Objects.
 It sits beside the gate. It is not inside the gate.
 
 The witness runtime operates within the **Capture Plane** of the CVS
-three-plane architecture (`CVS_ARCHITECTURE_v3.3 §2.2`). The Capture
+three-plane architecture (`CVS_ARCHITECTURE_v3.4 §2.2`). The Capture
 Plane observes execution, constructs Evidence Objects, chains them
 cryptographically, and anchors commitments to a public settlement
 ledger. It has no inbound connections from the Access or
@@ -177,10 +177,10 @@ verification.
 
 | Document | Relevance |
 |---|---|
-| `CVS_ARCHITECTURE_v3.3 §2.2` | Three-plane architecture — Capture Plane definition |
-| `CVS_ARCHITECTURE_v3.3 §3.5` | Full signing sequence and HSM custody requirement |
-| `CVS_ARCHITECTURE_v3.3 §5.2` | Canonical serialization rules |
-| `CVS_IMPLEMENTATION_v2.8 §1.1` | Capture Plane normative behaviours |
+| `CVS_ARCHITECTURE_v3.4 §2.2` | Three-plane architecture — Capture Plane definition |
+| `CVS_ARCHITECTURE_v3.4 §3.5` | Full signing sequence and HSM custody requirement |
+| `CVS_ARCHITECTURE_v3.4 §5.2` | Canonical serialization rules |
+| `CVS_IMPLEMENTATION_v2.9 §1.1` | Capture Plane normative behaviours |
 | `EVIDENCE_OBJECT_SCHEMA.md` | Canonical Evidence Object schema |
 | `CANONICALIZATION.md` | Hashing and serialization rules |
 | `FAILURE_AND_GAPS.md` | Gap semantics and prohibited gap behaviour |

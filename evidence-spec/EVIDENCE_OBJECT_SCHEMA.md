@@ -12,7 +12,7 @@ provides deterministic cryptographic material for later verification.
 The Evidence Object is immutable after creation.
 
 This schema is a domain-specific profile of the CVS Evidence Object
-defined in `CVS_ARCHITECTURE_v3.3.md §3`. It specialises the canonical
+defined in `CVS_ARCHITECTURE_v3.4.md §3`. It specialises the canonical
 structure for 512 execution-boundary events. Two deliberate departures
 from the canonical serialisation rules are declared in §Serialisation
 Note below.
@@ -72,7 +72,7 @@ Note below.
 
 ## Serialisation Note — Declared Profile Departures
 
-The canonical CVS serialisation rules (`CVS_ARCHITECTURE_v3.3 §5.2`)
+The canonical CVS serialisation rules (`CVS_ARCHITECTURE_v3.4 §5.2`)
 state that optional fields are omitted entirely rather than set to
 null. This profile departs from that rule in two cases:
 
@@ -85,7 +85,7 @@ null. This profile departs from that rule in two cases:
 
 2. `gap_evidence` is **embedded in every Evidence Object** as a block
    with `gap_detected: false` when no gap exists. The canonical
-   `CVS_IMPLEMENTATION_v2.8 §2.3` models gaps as separate gap marker
+   `CVS_IMPLEMENTATION_v2.9 §2.3` models gaps as separate gap marker
    objects. This profile embeds gap state to keep the Evidence Object
    self-contained for 512 boundary events.
 
@@ -114,7 +114,7 @@ Unique identifier for the Evidence Object.
 Must be deterministic or collision-resistant.
 
 Aligns with `evidence_object_id` as used in
-`CVS_IMPLEMENTATION_v2.8 §2.2` Proof Bundle schema.
+`CVS_IMPLEMENTATION_v2.9 §2.2` Proof Bundle schema.
 
 Recommended construction:
 evidence_object_id = hash(runtime_id || witness_id || decision_id
@@ -237,7 +237,7 @@ merkle_leaf_hash = hash(evidence_hash)
 
 Cryptographic attestation that the event was observed at the stated
 time and recorded as described. Required per
-`CVS_ARCHITECTURE_v3.3 §3.5`.
+`CVS_ARCHITECTURE_v3.4 §3.5`.
 
 **`signature`** — the detached signature value (hex-encoded).
 
@@ -310,7 +310,7 @@ CHAIN_CONTINUITY_BREAK
 
 These values are the witness-layer vocabulary. The gate-layer gap
 record for a dead-gate period (`observation_point: validation_gap`,
-`512_IMPLEMENTATION v3.5 §5.3`) carries its own `gap_reason`
+`512_IMPLEMENTATION v3.6 §5.3`) carries its own `gap_reason`
 vocabulary, defined there. The two are not interchangeable, and
 this list does not change to absorb it. See
 `02_EVIDENCE_MODEL/GATE_OUTPUT_MATRIX.md` §Two gap_reason
