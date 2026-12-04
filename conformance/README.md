@@ -72,11 +72,32 @@ that goes undetected fails the suite.
 | `test_n5_anchor_claim_mismatch_is_detected` | Anchor record claims a batch root that does not match the chain | Row-9 recomputation |
 | `test_n6_swallowed_deny_is_detected` | Witness chains ALLOW evaluations but swallows a DENY evaluation — no Evidence Object for the DENY | Completeness check, against an honest-witness control that chains the DENY |
 
+## Decisionless profile — `test_action_profile.py`
+
+Tests `evidence-spec/ACTION_OBJECT_SCHEMA.md` (profile
+`cvs-action-1.1`) and `witness-runtime/DECISIONLESS_INPUT.md`
+against the example-grade receiver `example/action_receiver.py`.
+These are not §9.4 rows; §9.4 is written for the decision profile.
+
+| Test | What must hold |
+|---|---|
+| `test_p1_validator_rejects_decision` | An Action Object carrying `decision` (top level or nested) is rejected by the validator; an emission carrying it is rejected by the receiver and the rejection recorded |
+| `test_p2_validator_rejects_invariant_result` | The same, for `invariant_result` |
+| `test_p3_validator_rejects_invariant_id` | The same, for `invariant_id` |
+| `test_p4_worked_example_hashes_recompute` | Every hash in the schema document's worked example is recomputed from the inputs printed there, by this test's own code: intent, descriptor, object id, action hash, Merkle leaf, chain link |
+| `test_p5_multi_action_run_keyed_by_sequence_is_accepted` | Three emissions under one `correlation_id`, sequences 1–3, are each witnessed, chained in order, and distinct |
+| `test_p6_identical_retry_returns_receipt_conflict_is_rejected` | An identical retry returns the original receipt and adds nothing; conflicting content under a used (`correlation_id`, `emission_sequence`) pair is rejected and recorded; a new sequence is a new emission |
+| `test_receiver_rejects_and_records` (10 cases) | Witness-only fields, unknown or missing fields, profile 1.0, a bad sequence, an empty `correlation_id`, an undeclared surface or class: each rejected and recorded |
+
+The example DOS (`example/dos.json`) declares only gate surfaces, so
+these tests declare their own decisionless surface in code.
+
 ## Files
 
 - `conftest.py` — harness: fixtures, the deterministic scenario,
   verifier runner
 - `test_checklist.py` — the 16 §9.4 rows
 - `test_negative.py` — the six negative tests
+- `test_action_profile.py` — the decisionless Action Object profile and its receiving side
 - `mutants.py` — the misbehaving witnesses (test code only; never
   imported by the example)
