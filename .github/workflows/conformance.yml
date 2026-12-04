@@ -1,0 +1,21 @@
+name: conformance
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest (only dependency)
+        run: pip install pytest
+      - name: Run the §9.4 conformance suite against the example witness
+        run: python -m pytest conformance -q
+      - name: Verify the committed example fixtures independently
+        working-directory: example
+        run: python3 verify.py demo-log.jsonl demo-receipts.jsonl dos.json
