@@ -7,6 +7,8 @@ Version 1.3 | November 2026
 Audience:** CTO · CFO · CISO · Board · Underwriters
 **Status:** Enterprise Reference
 
+> **Superseded.** This version is superseded by `512_CVS_ENTERPRISE_v1_4.md` (4 December 2026), a pointer-only version that moves its pointers to the re-versioned companion documents. The text below is retained unchanged as a historical record.
+
 ---
 
 *This document is not a technical specification. It is a structural diagnosis. It explains why existing governance and compliance mechanisms fail at machine speed, what the consequential exposure is, and what a minimal, deterministic execution boundary looks like in enterprise terms.*

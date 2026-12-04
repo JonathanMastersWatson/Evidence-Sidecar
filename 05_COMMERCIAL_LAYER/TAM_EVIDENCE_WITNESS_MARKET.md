@@ -96,10 +96,10 @@ same buyers already pay for adjacent, weaker evidence.
 
 | Anchor | Price | Source |
 |---|---|---|
-| SOC 2 audit fee | Type I ~$7,500–25,000; Type II ~$15,000–50,000+ | Convergent auditor/vendor guides (Secureframe, Vanta, Thoropass), 2025–26. All-in first year: ~$20,000 lean to $80,000–350,000. |
-| ISO/IEC 27001 certification | First year $14,000–100,000 total; small companies $14,000–28,000; audit alone $7,500–40,000+ | Sprinto / SecureSlate guides, 2026. |
-| Compliance-automation platforms | $14,000–32,500 per year (list, small organisations) | Vanta and Drata AWS Marketplace listings, 2026. |
-| AI-governance platform (public-sector price list) | $153,750/yr (0–100 AI use cases); $307,500 (101–500); $512,500 (501–1,000) | Credo AI pricing in a public TXShare RFP response, 2026. Reported typical range elsewhere: $30,000–150,000/yr. |
+| SOC 2 audit fee | Type I ~$7,500–25,000; Type II ~$15,000–50,000+ | Vendor-sourced estimate: convergent auditor/vendor guides (Secureframe, Vanta, Thoropass), 2025–26. All-in first year: ~$20,000 lean to $80,000–350,000. |
+| ISO/IEC 27001 certification | First year $14,000–100,000 total; small companies $14,000–28,000; audit alone $7,500–40,000+ | Vendor-sourced estimate: Sprinto / SecureSlate guides, 2026. |
+| Compliance-automation platforms | $14,000–32,500 per year (list, small organisations) | Vendor-sourced estimate: Vanta and Drata AWS Marketplace listings, 2026. |
+| AI-governance platform (public-sector price list) | $153,750/yr (0–100 AI use cases); $307,500 (101–500); $512,500 (501–1,000) | Vendor-sourced estimate: Credo AI pricing in a public TXShare RFP response, 2026. Reported typical range elsewhere: $30,000–150,000/yr. |
 | AI Act compliance cost ceiling | €193,000–330,000 QMS set-up + €71,400/yr, per high-risk product family (provider with no existing QMS) | CEPS study for the Commission Impact Assessment, 2021. A willingness-to-pay ceiling anchor, not a price. |
 | Trusted timestamp, retail | **$0.40 per timestamp** | DigiStamp e-TimeStamp (RFC 3161). |
 | Trusted timestamp, at volume | **~$0.0095 per record** (~$19,000/yr for 2m records/yr) | DigiStamp enterprise evidence-preservation pricing. |
@@ -239,7 +239,7 @@ Share of the SAM population, at the Mid revenue scenario
 
 At the High scenario ($12,000), the same penetrations are
 ~$264,000 / ~$2.64m / ~$13.2m. A single enterprise account at the
-Credo-AI price-list level ($153,750–512,500/yr) is worth roughly
+Credo-AI price-list level ($153,750–512,500/yr; vendor-sourced estimate) is worth roughly
 100–320 Mid-scenario customers — the early market is likely to be
 a small number of large, regulated accounts plus a long tail, not
 the tail alone.
