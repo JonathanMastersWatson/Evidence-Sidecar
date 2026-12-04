@@ -4,8 +4,8 @@ This document defines the requirements for an implementation to be considered
 **CVS-Conforming** with the Cryptographic Verification Sidecar (CVS) specification.
 
 The canonical CVS specification is defined by the current versions in `/BUILDER/`:
-- `BUILDER/CVS_ARCHITECTURE_v3_4.md` — current canonical version
-- `BUILDER/CVS_IMPLEMENTATION_v2_9.md` — current canonical version
+- `BUILDER/CVS_ARCHITECTURE_v3_5.md` — current canonical version
+- `BUILDER/CVS_IMPLEMENTATION_v2_10.md` — current canonical version
 
 Superseded versions in `/BUILDER/` and the snapshot in `/08_CANON/` are historical record.
 If any conflict exists, the current versions in `/BUILDER/` take precedence.
@@ -233,7 +233,7 @@ There is no partial conformance.
 |---|---|---|---|
 | 1.1 | Witness separation | Sidecar has no ability to influence execution | Any shared control path exists |
 | 1.2 | No feedback loop | CVS failure or delay does not affect execution | Execution dependent on CVS state |
-| 2.1 | Event completeness | On evaluated events: all three observation points emitted (pre-validation, validation-result, post-execution). On honest-null DENY events (running gate cannot complete evaluation): pre-validation and validation-result (DENY, reason code) emitted; no gap_record; post-execution absent. On dead-gate events (gate not running, issues nothing): pre-validation and gap_record emitted; validation-result and post-execution absent | Any observation point missing on an evaluated event; validation-result absent, or a gap_record emitted, on an honest-null DENY event; gap_record absent on a dead-gate event |
+| 2.1 | Event completeness (gate semantics defined outside this repository, in the 512 repository: `512-core/KERNEL/I6_CONSTITUTIONAL_ELABORATION.md`) | On evaluated events: all three observation points emitted (pre-validation, validation-result, post-execution). On honest-null DENY events (running gate cannot complete evaluation): pre-validation and validation-result (DENY, reason code) emitted; no gap_record; post-execution absent. On dead-gate events (gate not running, issues nothing): pre-validation and gap_record emitted; validation-result and post-execution absent | Any observation point missing on an evaluated event; validation-result absent, or a gap_record emitted, on an honest-null DENY event; gap_record absent on a dead-gate event |
 | 2.2 | Correlation integrity | All events cryptographically linked via shared identifiers | Broken or missing linkage |
 | 3.1 | Proof Object sufficiency | Object contains intent, spec, decision, outcome — standalone | Requires external context to interpret |
 | 3.2 | Tamper detection | Field alteration produces detectable hash mismatch | Modification passes undetected |
@@ -261,6 +261,8 @@ An implementation described as CVS-Conforming SHOULD be able to demonstrate:
 - declared operational state transitions under degraded conditions
 
 Demonstration outweighs documentation.
+
+The `conformance/` suite runs the 16 rows of the §9.4 Conformance Verification Checklist in `BUILDER/CVS_ARCHITECTURE_v3_5.md` against this repository's example witness. The rows it substitutes or cannot exercise at that grade are declared in `conformance/README.md`; a green run is evidence about the example witness, not about a deployment.
 
 ---
 

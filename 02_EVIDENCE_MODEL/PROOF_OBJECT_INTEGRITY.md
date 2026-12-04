@@ -177,5 +177,5 @@ Proof Objects is not CVS-Conforming.
 - `ANTI_DRIFT.md` — defines schema hijacking as a prohibited pattern
 - `CONFORMANCE.md` — test 3.1 and 3.2 govern Proof Object conformance
 
-The canonical CVS specification (`BUILDER/CVS_ARCHITECTURE_v3_4.md`) governs
+The canonical CVS specification (`BUILDER/CVS_ARCHITECTURE_v3_5.md`) governs
 where any conflict exists.

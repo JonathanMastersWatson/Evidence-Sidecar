@@ -139,5 +139,5 @@ Each agency proves their claim independently.
 - `ANTI_DRIFT.md` — classifies access-control disclosure as non-conformant
 - `CONFORMANCE.md` — tests 4.1 and 4.2 govern disclosure conformance
 
-The canonical CVS specification (`BUILDER/CVS_ARCHITECTURE_v3_4.md`) governs
+The canonical CVS specification (`BUILDER/CVS_ARCHITECTURE_v3_5.md`) governs
 where any conflict exists.
