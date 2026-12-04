@@ -73,7 +73,7 @@ event exists, and nothing in this profile can stand in for one:
 
 ```json
 {
-  "schema_version": "cvs-action-1.0",
+  "schema_version": "cvs-action-1.1",
   "identity": {
     "action_object_id": "string",
     "actor_id": "string",
@@ -87,7 +87,8 @@ event exists, and nothing in this profile can stand in for one:
     "action_descriptor_hash": "string"
   },
   "correlation": {
-    "correlation_id": "string"
+    "correlation_id": "string",
+    "emission_sequence": "integer >= 1"
   },
   "temporal_evidence": {
     "monotonic_timestamp": "string",
@@ -131,8 +132,8 @@ The canonical CVS serialisation rules (`CVS_ARCHITECTURE_v3.5`
 §5.2) state that optional fields are omitted entirely rather than
 set to null, and `CVS_IMPLEMENTATION_v2.10` §2.3 models gaps as
 separate gap marker objects. This profile departs from the
-canonical rules in three cases, mirroring the two departures
-already declared by `EVIDENCE_OBJECT_SCHEMA.md` and adding one:
+canonical rules in four cases, mirroring the two departures
+already declared by `EVIDENCE_OBJECT_SCHEMA.md` and adding two:
 
 1. **Nullable fields are present with explicit null values**
    (`intent_hash`, `anchor_timestamp`, `previous_action_hash`, and
@@ -158,12 +159,20 @@ already declared by `EVIDENCE_OBJECT_SCHEMA.md` and adding one:
    with the declared `hash_algorithm`; insert the digest as
    `action_hash`. Then `merkle_leaf_hash` =
    hash(`action_hash` digest), the default construction of
-   `CANONICALIZATION.md`. All other canonicalisation rules of
+   `CANONICALIZATION.md`, computed over the 32 raw bytes of the
+   digest (not over its `sha256:`-prefixed text form). All other canonicalisation rules of
    `CANONICALIZATION.md` apply unchanged (UTF-8, lexicographic key
    ordering at every level, no insignificant whitespace, NFC
    normalisation, `sha256:<lowercase_hex>` output format).
 
-All three departures must be declared in the validation profile
+4. **One integer field.** `correlation.emission_sequence` is a
+   JSON integer. It is serialised in canonical decimal form —
+   no sign, no leading zeros, no fraction, no exponent — per
+   `CANONICALIZATION.md` rule 7 ("Numbers, if ever introduced, must
+   use canonical decimal representation"). It is the only number in
+   the profile.
+
+All four departures must be declared in the validation profile
 supplied to any cross-organisation verifier, exactly as
 `CANONICALIZATION.md` requires for the 512 profile's departures. A
 validator not informed of them will produce hash mismatches and
@@ -176,9 +185,13 @@ must not treat them as evidence of tampering.
 ### Identity
 
 - **`action_object_id`** — unique identifier for the object.
-  Deterministic or collision-resistant. Recommended construction,
-  adapted from `EVIDENCE_OBJECT_SCHEMA.md`:
-  `hash(runtime_id || witness_id || correlation_id || monotonic_timestamp)`.
+  Deterministic or collision-resistant. Recommended construction:
+  the canonical hash of the object
+  `{"correlation_id", "emission_sequence", "runtime_id", "witness_id"}`,
+  serialised per `CANONICALIZATION.md`. Profile 1.1 keys the
+  identifier on the emission's identity rather than on observation
+  time, so an identical retry of one emission yields the same
+  identifier (see Correlation, below; `ADAPTER_CONTRACT.md` §4).
 - **`actor_id`** — identifier of the actor whose action was
   observed (the agent, process, or service identity the emitter
   asserts). The witness records the asserted identity; it does not
@@ -208,8 +221,10 @@ must not treat them as evidence of tampering.
   intent. When `null`, the object binds the observed action only;
   nothing connects it to a prior declaration.
 - **`action_descriptor_hash`** — canonical hash of the action
-  descriptor as observed (actor, class, target surface, and the
-  intent hash where present). The witness must not normalise,
+  descriptor as observed: the object
+  `{"action_class", "actor_id", "intent_hash", "target_surface"}`,
+  serialised per `CANONICALIZATION.md`, with `intent_hash` present as
+  `null` where the emitter declared no intent (declared departure 1). The witness must not normalise,
   enrich, or reinterpret the descriptor before hashing (the
   proposal-hash rule of `CANONICALIZATION.md`, applied to
   descriptors).
@@ -224,6 +239,16 @@ must not treat them as evidence of tampering.
   `correlation_id`"). Required. An emission without one cannot be
   threaded and, at the reference seam, is rejected
   (see `ADAPTER_CONTRACT.md`).
+- **`emission_sequence`** — the emission's position within its
+  `correlation_id`: a JSON integer, starting at 1, assigned by the
+  emitter at emission and incremented by one for each further
+  emission of the run. It is monotonic within the correlation and
+  never reused for different content. The pair
+  (`correlation_id`, `emission_sequence`) is the emission's identity:
+  an identical retry carries the same pair; a different action
+  carries a different sequence. Idempotency at the witness keys on
+  this pair (`ADAPTER_CONTRACT.md` §4; the receiving side is
+  `witness-runtime/DECISIONLESS_INPUT.md`). Required.
 
 ### Temporal evidence
 
@@ -275,25 +300,89 @@ reconstructed, or presented as an action outcome.
 
 ## Worked Example
 
-One `tool_call` action by an agent runtime against a payments API,
-mid-run, intent declared in advance, not yet anchored. The
-`signature` value is a stand-in — a real Ed25519 signature cannot
-be produced inside a document — but every hash in the object is
-computed over the object exactly as shown, under the procedure in
-declared departure 3, so the example validates structurally:
-recompute `action_hash` (with `action_hash` and `merkle_leaf_hash`
-nulled) and `merkle_leaf_hash` and they match.
+Two actions by an agent runtime under one `correlation_id`: a
+`model_invocation` with no declared intent (emission 1), then a
+`tool_call` against a payments API with intent declared in advance
+(emission 2). Neither is anchored yet. The `signature` values are a
+stand-in — a real Ed25519 signature cannot be produced inside a
+document — and are written as zeros so that no reader mistakes them
+for one.
+
+Every hash is derived from the inputs below and is **recomputed by
+the conformance suite** (`conformance/test_action_profile.py`), not
+asserted: the declared intent hashes to `intent_hash`; each emission
+hashes to its `action_descriptor_hash` and `action_object_id` by the
+constructions in Field Requirements; each object hashes to its
+`action_hash` and `merkle_leaf_hash` by declared departure 3; and
+emission 2's `previous_action_hash` is emission 1's `action_hash`.
+Emission 1 is the first object in this witness's chain, so its
+`previous_action_hash` is `null`.
+
+**Inputs** — the emitter's declared intent (hashed by the emitter;
+only its hash travels), the two emissions as the witness received
+them (`witness-runtime/DECISIONLESS_INPUT.md`), and the values the
+witness assigned:
+
+```json
+{
+  "declared_intent": {
+    "actor_id": "agent-runtime-07",
+    "operation": "refund.create",
+    "order_ref": "order-1142",
+    "target_surface": "payments-api"
+  },
+  "emissions": [
+    {
+      "action_class": "model_invocation",
+      "actor_id": "agent-runtime-07",
+      "correlation_id": "corr-run-4815",
+      "emission_sequence": 1,
+      "intent_hash": null,
+      "runtime_id": "agent-runtime-07-eu1",
+      "schema_version": "cvs-action-1.1",
+      "surface_id": "agent-runtime-07-tools",
+      "target_surface": "model-endpoint-eu1"
+    },
+    {
+      "action_class": "tool_call",
+      "actor_id": "agent-runtime-07",
+      "correlation_id": "corr-run-4815",
+      "emission_sequence": 2,
+      "intent_hash": "sha256:c536f684b952af2624ee3391a41e67a20e790800d53fd7fa04f208751a5531bd",
+      "runtime_id": "agent-runtime-07-eu1",
+      "schema_version": "cvs-action-1.1",
+      "surface_id": "agent-runtime-07-tools",
+      "target_surface": "payments-api"
+    }
+  ],
+  "witness_assigned": [
+    {
+      "monotonic_timestamp": "1048575.902",
+      "witness_id": "cvs-witness-01",
+      "witness_timestamp": "2026-11-30T14:03:10.885Z"
+    },
+    {
+      "monotonic_timestamp": "1048576.221",
+      "witness_id": "cvs-witness-01",
+      "witness_timestamp": "2026-11-30T14:03:11.204Z"
+    }
+  ]
+}
+```
+
+**Action Object — emission 1:**
 
 ```json
 {
   "action_evidence": {
-    "action_class": "tool_call",
-    "action_descriptor_hash": "sha256:cd9ba36caf8d288164a4d3cf836a091a32a55e889d672ffb6bddc9928177a7ea",
-    "intent_hash": "sha256:5e98b0bfd44a6e1802b206e3022354b254973fb0d179922ba0fc55a91061811e",
-    "target_surface": "payments-api"
+    "action_class": "model_invocation",
+    "action_descriptor_hash": "sha256:3554f528e5695c8e6f6cafdcc6718dc60a4455b2bc0b06fd0c9a8b270ea7c324",
+    "intent_hash": null,
+    "target_surface": "model-endpoint-eu1"
   },
   "correlation": {
-    "correlation_id": "corr-run-4815"
+    "correlation_id": "corr-run-4815",
+    "emission_sequence": 1
   },
   "gap_evidence": {
     "gap_detected": false,
@@ -302,22 +391,72 @@ nulled) and `merkle_leaf_hash` and they match.
     "gap_start": null
   },
   "identity": {
-    "action_object_id": "sha256:e040ccfdc0973c35da3162837076b72261e37899c9172f42a4fdfa25e48137d2",
+    "action_object_id": "sha256:af7f4e35be8e6cb2158622fa386c70a43e859e703721322ee4dafe67982a95f0",
     "actor_id": "agent-runtime-07",
     "runtime_id": "agent-runtime-07-eu1",
     "witness_id": "cvs-witness-01"
   },
   "integrity": {
-    "action_hash": "sha256:5dd07285c03e507ca2dca371930e0e0b811dd35d6399faccbdafecf105c68bf7",
-    "merkle_leaf_hash": "sha256:38f41e9577c48408809a79db04b286b466f344fe777ca458bcb6b12fbc6de5ee",
-    "previous_action_hash": "sha256:f9a003662e6cdb0c9e77c7a3b96a9e73d5dd94a97ba44e7dd11eed6405b84165",
+    "action_hash": "sha256:531612ca0a9d59a831b8682f27b291586b10c6344bbfb68130991f0aba7faa53",
+    "merkle_leaf_hash": "sha256:8616b928237121bad92f6d6d238818d61508cd2af1e2f13e33be6b859d6caf97",
+    "previous_action_hash": null,
     "witness_attestation": {
       "algorithm": "EdDSA-Ed25519",
       "key_id": "cvs-witness-01-key-2026-11",
-      "signature": "df9becb7875e337840d487393b7d7aa513483286b28664e50690cef01f27cc42df9becb7875e337840d487393b7d7aa513483286b28664e50690cef01f27cc42"
+      "signature": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
     }
   },
-  "schema_version": "cvs-action-1.0",
+  "schema_version": "cvs-action-1.1",
+  "temporal_evidence": {
+    "anchor_timestamp": null,
+    "monotonic_timestamp": "1048575.902",
+    "witness_timestamp": "2026-11-30T14:03:10.885Z"
+  },
+  "witness_metadata": {
+    "anchor_status": "PENDING",
+    "hash_algorithm": "SHA-256",
+    "witness_version": "cvs-witness/1.0"
+  }
+}
+```
+
+**Action Object — emission 2:**
+
+```json
+{
+  "action_evidence": {
+    "action_class": "tool_call",
+    "action_descriptor_hash": "sha256:9ff0397ec157ff0d98e26e7b41e3eb49039d39ff571a2bfa06b49a24873bc255",
+    "intent_hash": "sha256:c536f684b952af2624ee3391a41e67a20e790800d53fd7fa04f208751a5531bd",
+    "target_surface": "payments-api"
+  },
+  "correlation": {
+    "correlation_id": "corr-run-4815",
+    "emission_sequence": 2
+  },
+  "gap_evidence": {
+    "gap_detected": false,
+    "gap_end": null,
+    "gap_reason": null,
+    "gap_start": null
+  },
+  "identity": {
+    "action_object_id": "sha256:b5b838ba84440e2703d21593b949625f7a2ad2aaf18b8bc49dc317c01b9e6a75",
+    "actor_id": "agent-runtime-07",
+    "runtime_id": "agent-runtime-07-eu1",
+    "witness_id": "cvs-witness-01"
+  },
+  "integrity": {
+    "action_hash": "sha256:cabda28b78ce22bab97d6c0702c775278ca3c74908bad28cdc3d38b12a55613b",
+    "merkle_leaf_hash": "sha256:6fdadc5a81267d4ffd1bf8f0701204852d248e78b02b3a00f097533a59bee658",
+    "previous_action_hash": "sha256:531612ca0a9d59a831b8682f27b291586b10c6344bbfb68130991f0aba7faa53",
+    "witness_attestation": {
+      "algorithm": "EdDSA-Ed25519",
+      "key_id": "cvs-witness-01-key-2026-11",
+      "signature": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "schema_version": "cvs-action-1.1",
   "temporal_evidence": {
     "anchor_timestamp": null,
     "monotonic_timestamp": "1048576.221",
@@ -331,11 +470,12 @@ nulled) and `merkle_leaf_hash` and they match.
 }
 ```
 
-Note what is not in the object: no decision, no invariant result,
-no specification hash. Nothing in it says the refund was allowed.
-If the run is later disputed, this object proves the call was made,
-by the asserted actor, at the witnessed time, in this position in
-the chain, under this correlation — and nothing more.
+Note what is not in either object: no decision, no invariant result,
+no specification hash. Nothing in emission 2 says the refund was
+allowed. If the run is later disputed, these objects prove that the
+model was invoked and then the call was made, by the asserted actor,
+at the witnessed times, in this order in the chain, under this
+correlation and at these sequence positions — and nothing more.
 
 ---
 
@@ -344,6 +484,7 @@ the chain, under this correlation — and nothing more.
 An Action Object is invalid if:
 
 - any required field is missing
+- `emission_sequence` is absent, not an integer, or less than 1
 - it contains a `decision`, `invariant_result`, or `invariant_id`
   field, at any level
 - field ordering is non-canonical during hashing
@@ -361,3 +502,17 @@ An Action Object is invalid if:
 The witness records what the emitter did.
 
 Where there is no gate, the witness does not invent one.
+
+---
+
+## Profile Versions
+
+| Version | Date | Change |
+|---|---|---|
+| `cvs-action-1.0` | 2026-12-04 | Initial profile (red-team deliverable). |
+| `cvs-action-1.1` | 2026-12-04 | Adds `correlation.emission_sequence`, the per-emission identity within a `correlation_id`. Recommended `action_object_id` construction rekeyed from observation time to the emission's identity, so identical retries share an identifier. `action_descriptor_hash` inputs declared. Declared departure 4 added (the integer field); departure 3 states that the Merkle leaf is hashed over the raw digest bytes. Worked example regenerated as a two-emission run and recomputed by `conformance/test_action_profile.py`. The forbidden fields are unchanged: no `decision`, `invariant_result` or `invariant_id`. |
+
+A `cvs-action-1.0` object carries no `emission_sequence` and is not a
+valid `cvs-action-1.1` object. A receiver of profile 1.1 does not
+accept 1.0 emissions: without a sequence, per-emission idempotency
+cannot be applied.

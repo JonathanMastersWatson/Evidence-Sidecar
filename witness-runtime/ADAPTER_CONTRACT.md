@@ -6,7 +6,8 @@ This contract specifies the minimum a platform — an agent runtime,
 a tool host, an execution surface — must implement so that a
 third-party CVS witness can evidence its actions. It is the
 platform side of the seam whose witness side is
-`WITNESS_INTERFACE.md`.
+`WITNESS_INTERFACE.md` for boundary events and its decisionless
+companion, `DECISIONLESS_INPUT.md`, for action emissions.
 
 Two evidence shapes come out of this seam:
 
@@ -97,22 +98,45 @@ conceals coverage gaps").
 
 ## 4. Idempotency and retry semantics
 
-Taken from the reference seam (`CVS_IMPLEMENTATION_v2.10` §6.2,
-contract `512-witness/1`), and required of any adapter under this
-contract:
+Idempotency keys on the **individual emission's identity within its
+correlation**, never on `correlation_id` alone. One `correlation_id`
+threads many emissions; each emission is its own event, ingested
+separately, and identified by the pair:
+
+- **action emissions:** (`correlation_id`, `emission_sequence`) —
+  the per-emission sequence of `ACTION_OBJECT_SCHEMA.md`, profile
+  `cvs-action-1.1`;
+- **boundary events:** (`correlation_id`, stage) — the three distinct
+  events `request`, `evaluation` and `execution_outcome` of one
+  evaluation, which thread one `correlation_id` and are ingested
+  separately at the reference seam (`CVS_IMPLEMENTATION_v2.10` §6.2,
+  contract `512-witness/1`).
+
+This matches the boundary seam's per-event keying: at
+`512-witness/1`, idempotency keys on the individual event's identity
+within the correlation, and this contract applies the same rule to
+action emissions, with `emission_sequence` as the identity. Required
+of any adapter under this contract:
 
 - An **identical retry is idempotent**: re-delivering the same
-  stage under the same `correlation_id` returns the original
-  receipt; it does not create a second object and does not create a
-  second obligation.
-- **Conflicting content under a used `correlation_id` is
-  rejected.** A retry that changes the stage's content is not a
-  retry; it is a contradiction, and it is refused.
+  emission — same (`correlation_id`, identity) pair, same content —
+  returns the original receipt; it does not create a second object
+  and does not create a second obligation.
+- **Conflicting content under a used pair is rejected.** A
+  delivery that reuses a (`correlation_id`, identity) pair with
+  different content is not a retry; it is a contradiction, and it is
+  refused. The refusal is recorded.
+- **Different identities under one `correlation_id` are different
+  emissions.** Emission 2 of a run is not a retry of emission 1; each
+  produces its own object and its own receipt.
 - Receipts are the adapter's delivery proof. The minimum receipt
-  shape is the seam's: `state`, `contract_version`,
-  `correlation_id`, `evidence_object_id`, `anchor_tx_id` (null
-  until settlement). An adapter that has no receipt for an emission
-  treats that emission as undelivered and retries it.
+  shape at the boundary seam is the seam's: `state`,
+  `contract_version`, `correlation_id`, `evidence_object_id`,
+  `anchor_tx_id` (null until settlement). For action emissions the
+  receipt also carries `emission_sequence`, and names the
+  `action_object_id` (`DECISIONLESS_INPUT.md`). An adapter that has
+  no receipt for an emission treats that emission as undelivered and
+  retries it under the same pair.
 - Retry timing is the adapter's own; the witness imposes none,
   because the witness never blocks. A retry storm is a platform
   defect, recorded like anything else.
@@ -125,12 +149,15 @@ contract:
   sequence (§3.5: it "links all Evidence Objects associated with a
   user's interaction"); at the gate seam it threads the three
   stages — `request`, `evaluation`, `execution_outcome` — of one
-  evaluation (§6.2).
+  evaluation (§6.2), and for action emissions it threads emissions
+  1, 2, 3 … of the run by `emission_sequence`. The `correlation_id`
+  is the thread; it is not the identity of any one emission (§4).
 - **Lifetime:** minted by the platform at the start of the run,
   carried on every emission of the run, and retired when the run
   ends. It is never reused for a second run: reuse would thread two
-  runs into one apparent sequence, and conflicting content under a
-  reused id is rejected (§6.2 semantics, §4 above).
+  runs into one apparent sequence, and a second run's emissions would
+  collide on (`correlation_id`, identity) pairs already used, where
+  conflicting content is rejected (§4 above; §6.2 semantics).
 - **Required:** an emission without a `correlation_id` cannot be
   threaded and is rejected (the example witness's validation:
   "missing correlation_id" is a rejection, recorded).
@@ -206,10 +233,26 @@ values to make an Action Object look like an Evidence Object.
 | Document | What this contract takes from it |
 |---|---|
 | `CVS_ARCHITECTURE_v3.5` §3.1, §3.5, §3.6, §9.1 | Evidence Object minimum fields; intent hash and correlation; DOS entry requirements; witness fail-open |
-| `CVS_IMPLEMENTATION_v2.10` §6.2 | The `512-witness/1` seam: stages under one `correlation_id`, idempotent identical retry, conflicting content and unknown fields rejected, receipt shape |
+| `CVS_IMPLEMENTATION_v2.10` §6.2 | The `512-witness/1` seam: stages under one `correlation_id`, ingested separately, idempotent identical retry keyed on the stage within the correlation, conflicting content and unknown fields rejected, receipt shape |
 | `witness-runtime/WITNESS_INTERFACE.md` | Boundary event input fields; asynchronous operation; the gate must not wait |
+| `witness-runtime/DECISIONLESS_INPUT.md` | The witness side of action emissions: accepted fields, rejections, chain and gap handling, the receipt |
 | `witness-runtime/FAILURE_AND_GAPS.md` | Prohibited gap behaviour |
 | `evidence-spec/EVIDENCE_OBJECT_SCHEMA.md` | The decision profile; "the witness records the value emitted by the boundary" |
 | `evidence-spec/ACTION_OBJECT_SCHEMA.md` | The decisionless profile this contract feeds |
 | `CONFORMANCE.md` | Observation points (test 2.1); non-conformant patterns |
 | `example/` (`witness.py`, `dos.json`) | The ingest contract at example grade: declared surfaces and classes, rejection recorded, `correlation_id` required |
+
+---
+
+## Change note
+
+**2026-12-04 (Boardy red-team follow-up).** §4 rekeyed: idempotency
+keys on the emission's identity within its correlation —
+(`correlation_id`, `emission_sequence`) for action emissions,
+(`correlation_id`, stage) for boundary events — not on
+`correlation_id` alone, which contradicted §5's statement that one
+`correlation_id` threads many emissions. §5 aligned to the same
+keying. Purpose and Normative references point to the new witness-side
+companion, `DECISIONLESS_INPUT.md`. This file is a working
+specification outside `BUILDER/`; it is edited in place, and no canon
+requirement changes.

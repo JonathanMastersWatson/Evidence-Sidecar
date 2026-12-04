@@ -12,3 +12,5 @@ It must never block, modify, reinterpret, or influence execution.
 
 - `WITNESS_INTERFACE.md` — runtime input/output contract
 - `FAILURE_AND_GAPS.md` — fail-open witness behavior and gap semantics
+- `DECISIONLESS_INPUT.md` — decisionless companion to `WITNESS_INTERFACE.md`: receiving Action emissions
+- `ADAPTER_CONTRACT.md` — platform side of the seam: being witnessed by a third party
