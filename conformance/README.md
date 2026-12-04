@@ -1,7 +1,7 @@
 # Executable Conformance Suite — §9.4 as tests
 
 The 16-row Conformance Verification Checklist in
-`BUILDER/CVS_ARCHITECTURE_v3_4.md` §9.4 is prose. This directory
+`BUILDER/CVS_ARCHITECTURE_v3_5.md` §9.4 is prose. This directory
 converts all 16 rows into runnable tests against the example witness
 in `../example/`, plus six negative tests for behaviours that must be
 detected. Python standard library + pytest only; no other

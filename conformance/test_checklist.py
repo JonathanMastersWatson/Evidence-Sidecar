@@ -1,4 +1,4 @@
-"""The 16 rows of CVS_ARCHITECTURE_v3.4 §9.4, as runnable tests against
+"""The 16 rows of CVS_ARCHITECTURE_v3.5 §9.4, as runnable tests against
 the example witness in ../example.
 
 Rows the example grade cannot exercise (its own README declares the

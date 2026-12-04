@@ -27,13 +27,13 @@ not operate it. Everything below follows from that separation.
 
 No witnessing without a filed surface. Before the first emission, the
 platform's surface must be entered in the witness's Declared
-Observation Surface manifest (`CVS_ARCHITECTURE_v3.4` §3.6). Each
+Observation Surface manifest (`CVS_ARCHITECTURE_v3.5` §3.6). Each
 entry declares:
 
 | DOS entry field | Requirement |
 |---|---|
 | `surface_id` | Stable identifier for this surface; used on every emission |
-| Adapter type | How emissions reach the witness (the example DOS uses `https-push`; `CVS_IMPLEMENTATION_v2.9` §6 status note records the reference witness's HTTP endpoints) |
+| Adapter type | How emissions reach the witness (the example DOS uses `https-push`; `CVS_IMPLEMENTATION_v2.10` §6 status note records the reference witness's HTTP endpoints) |
 | Expected event classes | Every class this surface may emit — for decisionless surfaces: `tool_call`, `model_invocation`, `state_change`; for gate surfaces: the boundary event classes of `WITNESS_INTERFACE.md`. An emission of an undeclared class is rejected and the rejection is recorded |
 | Silence threshold | Seconds of silence after which the witness **MUST** automatically emit `coverage_gap_detected` (§3.6, §9.1). Chosen by the platform, enforced by the witness |
 
@@ -59,7 +59,7 @@ same discipline.
 | Emission point | When | Gate in path | No gate in path |
 |---|---|---|---|
 | **Before tool call** | After the runtime has formed the call, before it executes | The boundary event for the gate's evaluation (`execution_validation_request`, then the evaluation) | An Action emission with `intent_hash` set, where the runtime forms a declarable intent; the Action Object is completed after the call (see below) |
-| **After tool call** | When the call returns or fails | The `execution_outcome` stage (the third stage of the `512-witness/1` seam, `CVS_IMPLEMENTATION_v2.9` §6.2) | An Action emission carrying the action descriptor; its hash binds what was observed, including that the call completed or failed — as descriptor data, never as a decision |
+| **After tool call** | When the call returns or fails | The `execution_outcome` stage (the third stage of the `512-witness/1` seam, `CVS_IMPLEMENTATION_v2.10` §6.2) | An Action emission carrying the action descriptor; its hash binds what was observed, including that the call completed or failed — as descriptor data, never as a decision |
 | **Model invocation** | Each time the runtime invokes a model | A boundary event if a gate evaluated the invocation; otherwise an action emission | An Action emission, `action_class: model_invocation`, `target_surface` naming the model endpoint |
 | **State change** | Each time the runtime mutates state it owns (memory, files, external systems via tools are tool calls; this point covers the runtime's own state) | A boundary event if a gate evaluated the change; otherwise an action emission | An Action emission, `action_class: state_change` |
 
@@ -81,7 +81,7 @@ conceals coverage gaps").
 - **At-least-once delivery.** The platform's adapter retries a
   failed delivery from its local queue. Loss of the witness —
   outage, network partition, ledger unavailability — never blocks
-  the platform (witness fail-open, `CVS_ARCHITECTURE_v3.4` §9.1);
+  the platform (witness fail-open, `CVS_ARCHITECTURE_v3.5` §9.1);
   undelivered emissions are a gap the witness records, not a reason
   to stop.
 - **No raw payloads.** Emissions carry descriptors and hashes,
@@ -97,7 +97,7 @@ conceals coverage gaps").
 
 ## 4. Idempotency and retry semantics
 
-Taken from the reference seam (`CVS_IMPLEMENTATION_v2.9` §6.2,
+Taken from the reference seam (`CVS_IMPLEMENTATION_v2.10` §6.2,
 contract `512-witness/1`), and required of any adapter under this
 contract:
 
@@ -205,8 +205,8 @@ values to make an Action Object look like an Evidence Object.
 
 | Document | What this contract takes from it |
 |---|---|
-| `CVS_ARCHITECTURE_v3.4` §3.1, §3.5, §3.6, §9.1 | Evidence Object minimum fields; intent hash and correlation; DOS entry requirements; witness fail-open |
-| `CVS_IMPLEMENTATION_v2.9` §6.2 | The `512-witness/1` seam: stages under one `correlation_id`, idempotent identical retry, conflicting content and unknown fields rejected, receipt shape |
+| `CVS_ARCHITECTURE_v3.5` §3.1, §3.5, §3.6, §9.1 | Evidence Object minimum fields; intent hash and correlation; DOS entry requirements; witness fail-open |
+| `CVS_IMPLEMENTATION_v2.10` §6.2 | The `512-witness/1` seam: stages under one `correlation_id`, idempotent identical retry, conflicting content and unknown fields rejected, receipt shape |
 | `witness-runtime/WITNESS_INTERFACE.md` | Boundary event input fields; asynchronous operation; the gate must not wait |
 | `witness-runtime/FAILURE_AND_GAPS.md` | Prohibited gap behaviour |
 | `evidence-spec/EVIDENCE_OBJECT_SCHEMA.md` | The decision profile; "the witness records the value emitted by the boundary" |

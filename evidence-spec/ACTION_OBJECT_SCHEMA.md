@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The canonical Evidence Object (`CVS_ARCHITECTURE_v3.4.md` §3) is
+The canonical Evidence Object (`CVS_ARCHITECTURE_v3.5.md` §3) is
 built around an execution-boundary decision: a gate evaluated a
 proposal and emitted ALLOW or DENY, and the witness recorded it. The
 512 profile of that structure is `EVIDENCE_OBJECT_SCHEMA.md` in this
@@ -12,7 +12,7 @@ Many emitters have **no gate in the path**. An agent runtime calling
 tools, invoking a model, or changing state produces actions worth
 evidencing, but no boundary evaluated them and no decision exists.
 This document defines the Action Object: a domain profile of
-`CVS_ARCHITECTURE_v3.4` §3 for those emitters. It carries everything
+`CVS_ARCHITECTURE_v3.5` §3 for those emitters. It carries everything
 §3.1 requires of an Evidence Object — identifier, observation
 timestamp, event descriptor, evidence hash, chain reference, witness
 attestation — with the decision removed, because there is none.
@@ -40,7 +40,7 @@ Explicitly, and only this way:
   `action_descriptor_hash` (what was observed) and, where the
   emitter has one, `intent_hash` (what the emitter declared it was
   about to do, hashed before the action — the Step 1 intent hash of
-  `CVS_ARCHITECTURE_v3.4` §3.5, whose actor is "512 kernel (or
+  `CVS_ARCHITECTURE_v3.5` §3.5, whose actor is "512 kernel (or
   source system if no kernel deployed)").
 - A validator for this profile **MUST reject** an Action Object that
   contains a `decision`, `invariant_result`, or `invariant_id`
@@ -127,9 +127,9 @@ field invalidates the Action Object.
 
 ## Serialisation Note — Declared Profile Departures
 
-The canonical CVS serialisation rules (`CVS_ARCHITECTURE_v3.4`
+The canonical CVS serialisation rules (`CVS_ARCHITECTURE_v3.5`
 §5.2) state that optional fields are omitted entirely rather than
-set to null, and `CVS_IMPLEMENTATION_v2.9` §2.3 models gaps as
+set to null, and `CVS_IMPLEMENTATION_v2.10` §2.3 models gaps as
 separate gap marker objects. This profile departs from the
 canonical rules in three cases, mirroring the two departures
 already declared by `EVIDENCE_OBJECT_SCHEMA.md` and adding one:
@@ -196,12 +196,12 @@ must not treat them as evidence of tampering.
   by adapters are `tool_call`, `model_invocation`, and
   `state_change` (see `witness-runtime/ADAPTER_CONTRACT.md`). The
   class must be one the surface's DOS entry declares
-  (`CVS_ARCHITECTURE_v3.4` §3.6: expected event classes are a DOS
+  (`CVS_ARCHITECTURE_v3.5` §3.6: expected event classes are a DOS
   entry field).
 - **`target_surface`** — the tool or surface the action hit: the
   tool name, API, or resource the actor acted on. A descriptor,
   never the payload: descriptors **MUST NOT** contain payload data
-  (`CVS_ARCHITECTURE_v3.4` §3.1).
+  (`CVS_ARCHITECTURE_v3.5` §3.1).
 - **`intent_hash`** — canonical hash of the emitter's declared
   intent, captured before the action, where the emitter has one
   (§3.5 Step 1). `null` where the emitter produces no pre-action
@@ -219,8 +219,8 @@ must not treat them as evidence of tampering.
 - **`correlation_id`** — threads every Action Object of one
   multi-step run, the role `correlation_id` plays for boundary
   events in the minimum user-facing receipt
-  (`CVS_ARCHITECTURE_v3.4` §3.5) and in the `512-witness/1` seam
-  (`CVS_IMPLEMENTATION_v2.9` §6.2: stages submitted "under one
+  (`CVS_ARCHITECTURE_v3.5` §3.5) and in the `512-witness/1` seam
+  (`CVS_IMPLEMENTATION_v2.10` §6.2: stages submitted "under one
   `correlation_id`"). Required. An emission without one cannot be
   threaded and, at the reference seam, is rejected
   (see `ADAPTER_CONTRACT.md`).
