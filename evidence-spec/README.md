@@ -14,3 +14,5 @@ It is a cryptographic evidence object formed beside an execution-boundary decisi
 
 - `EVIDENCE_OBJECT_SCHEMA.md` — canonical field model
 - `CANONICALIZATION.md` — deterministic ordering, serialization, and hashing rules
+- `ACTION_OBJECT_SCHEMA.md` — decisionless profile: Action Objects for emitters with no gate in the path
+- `COVERAGE_CERTIFICATE.md` — DRAFT design, not adopted: a witness's per-period statement of coverage for a Declared Observation Surface
