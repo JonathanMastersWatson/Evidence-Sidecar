@@ -349,6 +349,7 @@ The following documents are informational:
 - `ADOPTION.md`
 - `CRYPTOGRAPHY.md`
 - `05_COMMERCIAL_LAYER/BUILD_A_BUSINESS_AROUND_CVS.md`
+- `papers/What_the_Record_Can_Prove_Per-Action_Execution_Evidence_and_the_Underwriting_of.md` (+ `.pdf`) — lodged paper (not canon): *What the Record Can Prove* (4 December 2026), Machine Speed Paper 07
 
 These documents are explanatory only.
 
