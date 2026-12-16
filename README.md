@@ -2,423 +2,277 @@
 
 Logs are not proof.
 
-As AI systems and autonomous infrastructure begin operating at machine speed, traditional audit systems become insufficient for:
-- regulators
-- insurers
-- courts
-- counterparties
-- enterprise governance
-- operational liability
+A log is written by the system it describes, stored by the party it
+describes, and can be edited by the people it may later embarrass. When
+machines act faster than humans can supervise them, that is not enough
+for a regulator, an insurer, a court, or a counterparty.
 
-Internal logs are operator-controlled artifacts.
+A CVS is an independent witness. It stands outside the systems it
+watches, observes what they emit at a declared surface, and turns each
+observation into a signed, hash-chained Evidence Object whose batches are
+anchored on a public ledger. Anyone holding the record can verify it
+without asking the operator for anything.
 
-CVS creates independent cryptographic evidence of what was observed at the declared surface during execution.
-
-Not screenshots.
-Not operator testimony.
-Not compliance narratives.
-Not mutable audit trails.
-
-Cryptographic evidence generated outside the production system itself.
+This repository is the commons: the specification, the conformance
+suite, a runnable example, and the reference implementation of the
+witness. It is licensed under Apache 2.0. Take it and build your own.
 
 ---
 
-# The Problem
+## What a CVS is
 
-Modern systems increasingly operate faster than humans can supervise.
+A CVS:
 
-AI agents are beginning to:
-- execute transactions
-- coordinate systems
-- operate infrastructure
-- trigger irreversible actions
-- manage workflows autonomously
-- interact across machine-to-machine environments
+- observes events out-of-band, at surfaces declared in advance
+- forms an Evidence Object for each observation and chains it to the last
+- records silence as evidence: a declared surface that goes quiet past
+  its threshold produces a gap marker in the chain, never a smoothed-over
+  hole
+- batches Evidence Objects into Merkle trees and anchors the roots
+  externally
+- lets a third party verify integrity, ordering, and gaps unassisted
 
-When failures occur, organizations need to answer:
-- What actually happened?
-- What executed?
-- In what order?
-- Under which constraints?
-- Was evidence modified?
-- Can an external party independently verify it?
+A CVS does not:
 
-Traditional logs fail because they:
-- are internally controlled
-- can be modified
-- lack independent verification
-- do not preserve trust boundaries
-- are difficult to validate externally
-- become disputed after failure
-
-CVS exists because machine-speed systems require independent evidence generation.
-
----
-
-# What CVS Is
-
-CVS is an independent witness architecture.
-
-It operates alongside execution systems without interrupting execution.
-
-CVS:
-- observes events out-of-band
-- creates cryptographic evidence objects
-- preserves ordering and detectability of gaps
-- anchors proof externally
-- enables independent verification
-
-The sidecar does not:
 - execute business logic
-- enforce policy
-- make decisions
-- approve actions
-- govern execution
+- enforce policy or approve actions
+- sit in the execution path
 
-It witnesses.
+It witnesses. If the witness fails, execution continues and the gap is
+recorded (witness fail-open).
 
----
-
-# Why Existing Audit Systems Fail
-
-Most enterprise audit systems were designed for:
-- human-operated workflows
-- delayed review cycles
-- centralized trust assumptions
-- post-event analysis
-- cooperative disclosure environments
-
-Machine-speed systems invalidate those assumptions.
-
-At scale:
-- execution outruns human observation
-- logs become operator assertions
-- disputes emerge after irreversible actions
-- liability attaches retroactively
-- internal evidence loses independence
-
-Post-hoc audit is no longer sufficient.
-
-Independent evidence becomes necessary.
-
----
-
-# Why CVS Matters
-
-Without independent evidence systems:
-- autonomous systems become difficult to insure
-- enterprises cannot independently prove execution history
-- regulators cannot reliably validate claims
-- counterparties lose trust in internal records
-- forensic reconstruction becomes economically expensive
-- attribution collapses under dispute
-
-CVS exists to establish defensible evidence after execution occurs.
-
----
-
-# Core Properties
-
-A CVS-conforming implementation must satisfy these properties:
+### Core properties
 
 | Property | Requirement |
 |---|---|
-| Witness Fail-Open | Evidence systems must never block execution |
+| Witness Fail-Open | The witness must never block execution |
 | Witness-Only | Observation without enforcement authority |
-| Independent Verification | External verification without trusting operators |
-| Selective Disclosure | Minimal bounded evidence release |
-| Detectable Gaps | Missing evidence must remain observable |
-| Immutable Ordering | Evidence chains preserve sequence integrity |
-| Authority Separation | Witness layer cannot control execution |
-
-These properties are non-negotiable.
-
----
-
-# High-Level Architecture
+| Independent Verification | Verifiable without trusting the operator |
+| Selective Disclosure | Minimal, bounded evidence release |
+| Detectable Gaps | Missing evidence stays observable |
+| Immutable Ordering | The chain preserves sequence integrity |
+| Authority Separation | The witness cannot control execution |
 
 ```text
-Production System
-        ↓
-Execution Event
-        ↓
-[ CVS Witness Layer ]
-        ↓
-Evidence Object
-        ↓
-Hash Chain / Merkle Structure
-        ↓
-External Ledger Anchor
-        ↓
-Independent Verification
+Watched system ──emits──▶ [ CVS witness ] ──▶ Evidence Object
+                                                    │
+                                          hash chain / Merkle batch
+                                                    │
+                                          external ledger anchor
+                                                    │
+                                          independent verification
 ```
 
-CVS operates outside the execution path.
+---
 
-Execution continues whether CVS is present or absent (witness fail-open).
+## The philosophy
 
-This separation is mandatory.
+**A disjoint witness.** The witness runs outside the systems it watches,
+under its own identity and its own signing key, in its own store. It
+holds no stake in what it observes and no authority over it. A witness
+that shares a database, a key, or an owner's interest with the watched
+system is a log with extra steps. The value of the record comes from the
+absence of conflict.
+
+**The core is the commons.** Everything needed to build, run, and check
+a witness is here under Apache 2.0: the specifications, the tests, the
+example, the reference code. Verifying a receipt is never a proprietary
+toll.
+
+**The wrapper is yours.** What a builder puts around the core is theirs:
+hosting, retention, reporting, integrations, dashboards, billing,
+support, a white-label platform. Build a business on it and keep it. One
+line holds: a wrapper may be white-labelled, but the witness operator,
+the receipt issuer, the signing-key identity, and the evidence provenance
+may not be disguised. See
+`05_COMMERCIAL_LAYER/BUILD_A_BUSINESS_AROUND_CVS.md`.
 
 ---
 
-# The Four Architectural Layers
+## CVS and 512
 
-## 1. Evidence Model
+The relation runs one way.
 
-Immutable Evidence Objects chained cryptographically to preserve:
-- integrity
-- ordering
-- detectability of gaps
+**A CVS works without a 512.** It can witness any system that emits
+events at a declared surface.
 
----
+**A 512 requires a CVS.** A 512 commit gate decides whether an action is
+allowed to become real; without an independent witness, its decisions
+are only the operator's word.
 
-## 2. Disclosure Kernel
-
-Selective evidence disclosure without over-exposure.
-
-Not an access-control system.
-
----
-
-## 3. Settlement Layer
-
-Public cryptographic anchoring layer providing:
-- timestamping
-- existence proof
-- independent verification
-
-The ledger does not govern execution.
+512 decides. CVS witnesses. The witness never influences the decision —
+if it could, it would stop being independent. See
+`docs/RELATION_TO_512.md`. The `BUILDER/512_*` documents are kept here
+for that reason: they describe the thing a CVS is most often asked to
+witness.
 
 ---
 
-## 4. Commercial Layer
+## Build your own witness
 
-Funding and operational mechanisms supporting:
-- settlement
-- infrastructure
-- operational continuity
+Four things in this repository take a stranger from nothing to a working
+witness.
 
-Commercial incentives must not influence evidence generation.
+### 1. The specifications — what to build
 
----
-
-# Build a Business Around CVS
-
-CVS is Apache-licensed open infrastructure so independent
-operators can build revenue-producing businesses around it.
-
-The business is accountable operation: hosted witnessing,
-retention, reporting, integrations, review services, support,
-and white-label wrapper platforms. The CVS core remains open,
-and independent verification of issued receipts is not converted
-into a proprietary toll.
-
-Read:
-
-- `05_COMMERCIAL_LAYER/BUILD_A_BUSINESS_AROUND_CVS.md`
-- `05_COMMERCIAL_LAYER/RECEIPTS_FOR_MACHINES.md` — the evidence
-  case: the progression is already underway, the parts are off
-  the shelf, and the demand comes from regulation, risk
-  management, and insurance.
-- `05_COMMERCIAL_LAYER/TAM_EVIDENCE_WITNESS_MARKET.md` — the
-  market size: sourced TAM/SAM/SOM for evidence and witness
-  services, assumptions and gaps stated.
-
-A wrapper may be white-labelled. The witness operator, receipt
-issuer, signing-key identity, and evidence provenance may not.
-
----
-
-# Relationship to 512
-
-512 governs execution.
-
-CVS proves what occurred.
-
-512 decides.
-CVS witnesses.
-
-512 and CVS are architecturally independent.
-
-CVS may operate without 512.
-
-Systems satisfying 512 properties may use witness architectures other than CVS.
-
----
-
-# Who This Repository Is For
-
-| Audience | Start Here |
+| Read | For |
 |---|---|
-| Executives / Boards | `public/EXECUTIVE_SUMMARY.md` |
-| CFOs / Risk Committees | `public/CFO_BRIEF.md` |
-| Regulators / Auditors | `public/REGULATOR_NOTE.md` |
-| Technology Vendors | `public/VENDOR_SUPPLY_NOTE.md` |
-| Independent CVS Operators / Platform Builders | `05_COMMERCIAL_LAYER/BUILD_A_BUSINESS_AROUND_CVS.md` |
-| Government / Public Sector | `public/PUBLIC_SERVICE_GOVERNMENT_NOTE.md` |
-| Engineers / Architects | `00_INTENT/` |
+| `00_INTENT/` → `07_FAILURE_MODES/` | The model, in order: intent, principles, evidence model, selective disclosure, settlement, commercial layer, industry mappings, failure modes |
+| `evidence-spec/` | Evidence Object and Action Object schemas, canonicalization, coverage certificate |
+| `witness-runtime/` | The witness interface, adapter contract, decisionless input, failure and gap behaviour |
+| `proof-validation/` | The rules a verifier applies |
+| `CONFORMANCE.md`, `ANTI_DRIFT.md`, `VERIFICATION_PROTOCOL.md`, `INTEROPERABILITY.md` | Normative. MUST and MUST NOT mean what they say |
+| `CRYPTOGRAPHY.md`, `ADOPTION.md`, `docs/` | Guidance |
+
+### 2. The example — see it run
+
+`example/` is a minimal witness in pure Python, standard library only.
+
+```
+cd example
+python3 demo.py
+python3 verify.py demo-log.jsonl demo-receipts.jsonl dos.json
+```
+
+The verifier should end with `ALL CHECKS PASS`. The example declares its
+own substitutions (HMAC instead of Ed25519, a JSONL file instead of a
+WORM store, a printed anchor instead of a ledger submission). It teaches
+the semantics; it is not a production witness. Read `example/README.md`.
+
+### 3. The conformance suite — check your behaviour
+
+`conformance/` turns the 16-row conformance checklist into executable
+tests, plus negative tests for behaviours that must be detected.
+
+```
+pip install pytest
+python3 -m pytest conformance
+```
+
+It runs against the example witness. A green run is evidence about the
+example's behaviour, not a conformance claim for any deployment —
+`conformance/README.md` says exactly which rows are substituted and why.
+Use the tests as the model for testing your own witness.
+
+### 4. The reference implementation — `core/`
+
+`core/` is the production core of a working witness, in TypeScript:
+twelve files, carried here byte-identical from the platform it was
+built in.
+
+| File | What it does |
+|---|---|
+| `canonical.ts` | Canonical serialization and SHA-256 hashing |
+| `chain.ts` | Forms Evidence Objects and appends them to the hash chain |
+| `keys.ts` | The witness's Ed25519 attestation keypair and signing |
+| `merkle.ts` | Merkle roots, inclusion proofs, proof verification |
+| `batcher.ts` | Batches unanchored Evidence Objects on an interval |
+| `settlement.ts` | Anchors batch roots to the XRP Ledger; fail-open |
+| `worm.ts` | Write-once enforcement on the evidence store, in the database |
+| `dos.ts` | Declared Observation Surface monitor: manifests, silence, gap markers, coverage attestation |
+| `dos-schema.ts` | Indexes the DOS monitor relies on |
+| `action-record.ts` | Disclosure view of an Evidence Object; stored-chain verification |
+| `dos.test.ts` | Integration tests for the DOS monitor |
+| `LICENSE.md` | Apache 2.0 marker for the core |
+
+#### What `core/` expects from you
+
+`core/` is a core, not a package. It does not build or run on its own,
+and that is stated here rather than hidden. It has named seams, and the
+builder fills them:
+
+- **A database layer** — imported as `@workspace/db`. The core expects
+  it to export a Drizzle `db` handle on PostgreSQL and these tables:
+  `evidenceObjectsTable`, `anchorBatchesTable`, `dosSurfacesTable`,
+  `dosManifestsTable`, `cvsConfigTable` (with the row types
+  `EvidenceObjectRow` and `DosSurfaceRow`). The schema is not in this
+  repository; derive it from how the core reads and writes those tables
+  and from `evidence-spec/`. PostgreSQL is assumed: the core uses
+  advisory locks and a trigger for WORM.
+- **A logger** — imported as `../logger`. A structured logger with
+  `info`, `warn`, and `error`, called as `(message)` or
+  `(fields, message)` in the style of pino.
+- **Two npm dependencies** — `drizzle-orm` and `xrpl`.
+- **An HTTP app, for the tests only** — `dos.test.ts` imports
+  `../../app`. That app belongs to a wrapper and is not here; the test
+  file is included as a reference for what to test, and needs your own
+  app and a `DATABASE_URL` to run.
+- **Environment** — `CVS_BATCH_INTERVAL_SECONDS`,
+  `CVS_DOS_MONITOR_INTERVAL_SECONDS`,
+  `CVS_DOS_ATTESTATION_INTERVAL_SECONDS`, `CVS_MAX_SURFACES`,
+  `XRPL_NETWORK` (defaults to testnet), `XRPL_WALLET_SEED` (required for
+  mainnet).
+
+Two more honest notes:
+
+- **Key custody.** `keys.ts` keeps the attestation private key in the
+  witness's own database — software custody. The specification calls for
+  HSM custody in production. Replace that module with an HSM- or
+  KMS-backed signer before you rely on it.
+- **Paths in `core/LICENSE.md`.** Because the files are byte-identical
+  to their source, `core/LICENSE.md` refers to `LICENSES/Apache-2.0.txt`
+  and a root `LICENSE.md`, which are the source repository's paths. In
+  this repository the licence is the root `LICENSE` file.
+
+The conformance suite in `conformance/` runs against `example/`, not
+against `core/`.
 
 ---
 
-# START HERE
+## Who this is for
 
-## Executives
-Read:
-- `public/EXECUTIVE_SUMMARY.md`
-
-## Regulators and Auditors
-Read:
-- `VERIFICATION_PROTOCOL.md`
-- `CONFORMANCE.md`
-
-## Engineers
-Read:
-- `/BUILDER/CVS_ARCHITECTURE_v3_5.md`
-- `/BUILDER/CVS_IMPLEMENTATION_v2_10.md`
-
-## Vendors and Architects
-Read:
-- `INTEROPERABILITY.md`
-- `ANTI_DRIFT.md`
-
-## Independent Operators and Platform Builders
-Read:
-- `05_COMMERCIAL_LAYER/BUILD_A_BUSINESS_AROUND_CVS.md`
-- `ADOPTION.md`
+| You are | Start here |
+|---|---|
+| An engineer building a witness | `example/`, then `witness-runtime/`, `evidence-spec/`, `core/` |
+| A regulator or auditor | `VERIFICATION_PROTOCOL.md`, `CONFORMANCE.md` |
+| A vendor or architect | `INTEROPERABILITY.md`, `ANTI_DRIFT.md` |
+| An operator or platform builder | `05_COMMERCIAL_LAYER/BUILD_A_BUSINESS_AROUND_CVS.md`, `ADOPTION.md` |
+| Building or evaluating a 512 | `docs/RELATION_TO_512.md`, `BUILDER/` |
 
 ---
 
-# Canonical Specification
+## Repository map
 
-The canonical CVS specification is defined exclusively by the current versions in `/BUILDER/`:
+| Path | Contents |
+|---|---|
+| `00_INTENT/` … `08_CANON/` | The numbered canon |
+| `evidence-spec/`, `witness-runtime/`, `proof-validation/`, `docs/`, `diagrams/` | CVS Evidence Boundary Interface (CVS-EBI) |
+| `conformance/` | Executable conformance suite |
+| `example/` | Runnable example witness and verifier |
+| `core/` | Reference implementation of the witness |
+| `BUILDER/` | 512 documents |
+| `papers/` | Lodged papers (not canon) |
+| `CANON_HASHES.md`, `CHANGELOG.md` | Hash record and change history |
 
-- `/BUILDER/CVS_ARCHITECTURE_v3_5.md`
-- `/BUILDER/CVS_IMPLEMENTATION_v2_10.md`
-
-`/BUILDER/` mirrors the canon set in the 512 repository (`BUILDERS/`). Superseded versions are kept with supersession headers as historical record: earlier versions in `/BUILDER/`, and the February–March 2026 snapshot in `/08_CANON/`.
-
-Sealed archive hashes for this repository are recorded in:
-- `/CANON_HASHES.md`
-
-Canonical versions are immutable.
-
-Subsequent revisions must increment version numbers.
-
----
-
-# Industry Applicability
-
-CVS applies wherever:
-- execution cannot be interrupted
-- liability emerges after execution
-- logs are insufficient
-- independent proof is required
-- disputes occur after the fact
-
-Illustrative sectors include:
-- AI systems
-- finance
-- supply chains
-- media systems
-- industrial infrastructure
-- public sector systems
+Some documents in this repository still cite `BUILDER/CVS_ARCHITECTURE`
+and `BUILDER/CVS_IMPLEMENTATION` files by name. Those files are no
+longer carried here. Where a citation and this README disagree about
+what is in the repository, the tree is the authority.
 
 ---
 
-# Normative Documents
+## Legal and regulatory posture
 
-The following documents are normative:
-
-- `CONFORMANCE.md`
-- `ANTI_DRIFT.md`
-- `VERIFICATION_PROTOCOL.md`
-- `INTEROPERABILITY.md`
-
-Normative documents use:
-- MUST
-- MUST NOT
-
-language.
+This repository defines technical architecture. It does not provide
+legal advice, guarantee evidentiary admissibility, or replace due
+process or regulatory authority. Its purpose is to strengthen evidence
+integrity and independent verification.
 
 ---
 
-# Guidance Documents
-
-The following documents are informational:
-
-- `ADOPTION.md`
-- `CRYPTOGRAPHY.md`
-- `05_COMMERCIAL_LAYER/BUILD_A_BUSINESS_AROUND_CVS.md`
-- `papers/What_the_Record_Can_Prove_Per-Action_Execution_Evidence_and_the_Underwriting_of.md` (+ `.pdf`) — lodged paper (not canon): *What the Record Can Prove* (4 December 2026), Machine Speed Paper 07
-
-These documents are explanatory only.
-
----
-
-# CVS Evidence Boundary Interface (CVS-EBI)
-
-This repository also defines CVS-EBI.
-
-CVS-EBI specifies:
-- deterministic evidence emission semantics
-- Evidence Object structure
-- witness runtime boundaries
-- replay validation flows
-- independent verification semantics
-- witness fail-open evidence behavior
-
-CVS-EBI defines interface semantics only.
-
-It does not alter the canonical CVS architecture.
-
-Directories:
-- `/evidence-spec/`
-- `/witness-runtime/`
-- `/proof-validation/`
-- `/diagrams/`
-- `/docs/`
-
-Canonical `/BUILDER/` documents always take precedence.
-
----
-
-# Legal and Regulatory Posture
-
-This repository defines technical architecture only.
-
-It does not:
-- provide legal advice
-- guarantee evidentiary admissibility
-- replace due process
-- replace regulatory authority
-
-Its purpose is to strengthen evidence integrity and independent verification.
-
----
-
-# Status
-
-This repository is intentionally complete.
-
-Future changes should be:
-- additive
-- restrained
-- justified by operational failure modes
-
-Complexity is not a feature.
-
----
-
-# Licensing
+## Licensing
 
 Licensed under the Apache License, Version 2.0.
 
 See:
 - `LICENSE`
+- `NOTICE`
 - `LEGAL_NOTICE.md`
 
 ---
 
-# One Sentence Summary
+## One sentence
 
-CVS defines an independent cryptographic witness architecture that creates externally verifiable evidence of machine-speed execution without interrupting execution itself.
+A CVS is an independent cryptographic witness that creates externally
+verifiable evidence of machine-speed execution without ever standing in
+its way — and this repository is everything you need to build one.
