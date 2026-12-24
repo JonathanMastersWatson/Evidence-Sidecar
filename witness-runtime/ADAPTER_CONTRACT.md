@@ -1,5 +1,13 @@
 # Adapter Contract — Being Witnessed by a Third Party
 
+> **Source note — 24 December 2026.** This document cites the
+> `CVS_ARCHITECTURE` / `CVS_IMPLEMENTATION` documents. They are no
+> longer carried in this repository and are historical; section
+> references into them cannot be followed from here. For how a CVS
+> witness behaves as built, the canonical source is the reference
+> implementation in `core/` — see `docs/CANONICAL_SOURCE.md`. The
+> citations below are left as written.
+
 ## Purpose
 
 This contract specifies the minimum a platform — an agent runtime,

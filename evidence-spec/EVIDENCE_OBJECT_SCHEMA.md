@@ -1,5 +1,13 @@
 # Canonical Evidence Object Schema
 
+> **Source note — 24 December 2026.** This document cites the
+> `CVS_ARCHITECTURE` / `CVS_IMPLEMENTATION` documents. They are no
+> longer carried in this repository and are historical; section
+> references into them cannot be followed from here. For how a CVS
+> witness behaves as built, the canonical source is the reference
+> implementation in `core/` — see `docs/CANONICAL_SOURCE.md`. The
+> citations below are left as written.
+
 ## Purpose
 
 The Evidence Object is the canonical witness artifact emitted by CVS
@@ -119,6 +127,14 @@ Aligns with `evidence_object_id` as used in
 Recommended construction:
 evidence_object_id = hash(runtime_id || witness_id || decision_id
 || monotonic_timestamp)
+
+**Declared disagreement — reference implementation.** The reference
+implementation in `core/` does not build this schema and does not use
+the recommended construction above. It builds the Evidence Object of
+`02_EVIDENCE_MODEL/EVIDENCE_OBJECT.md`, and forms `evidence_object_id`
+as described there under § Reference Implementation Binding (canonical
+source: `core/evidence-id.ts`). The difference is stated here, not
+reconciled.
 
 ### `proposal_id`
 

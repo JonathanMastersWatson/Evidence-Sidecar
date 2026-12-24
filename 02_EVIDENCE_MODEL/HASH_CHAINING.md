@@ -1,6 +1,14 @@
 
 # Hash Chaining
 
+> **Source note — 24 December 2026.** This document cites the
+> `CVS_ARCHITECTURE` / `CVS_IMPLEMENTATION` documents. They are no
+> longer carried in this repository and are historical; section
+> references into them cannot be followed from here. For how a CVS
+> witness behaves as built, the canonical source is the reference
+> implementation in `core/` — see `docs/CANONICAL_SOURCE.md`. The
+> citations below are left as written.
+
 This document defines the required method for chaining Evidence Objects
 within the Cryptographic Verification Sidecar (CVS) specification.
 
@@ -92,6 +100,15 @@ When Merkle structures are used:
 - the construction method MUST be documented,
 - root hashes MUST be preserved,
 - leaf membership MUST be independently provable.
+
+**Reference implementation — construction method.** Canonical source:
+`core/merkle.ts`. Leaves are the `evidence_object_id` values of the
+batch (32 bytes each), in chain order. A parent is the SHA-256 of its
+two children concatenated. A level with an odd number of nodes
+duplicates its last node. Because of that duplication a root alone does
+not fix the number of leaves — the lists `[a, b, c]` and `[a, b, c, c]`
+share a root — so the leaf count is anchored beside the root; see
+`04_SETTLEMENT_LAYER/XRPL_PROFILE.md` § Anchor Transaction Format.
 
 Merkle roots MAY be anchored externally.
 

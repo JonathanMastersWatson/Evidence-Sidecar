@@ -1,5 +1,13 @@
 # Verification Protocol
 
+> **Source note — 24 December 2026.** This document cites the
+> `CVS_ARCHITECTURE` / `CVS_IMPLEMENTATION` documents. They are no
+> longer carried in this repository and are historical; section
+> references into them cannot be followed from here. For how a CVS
+> witness behaves as built, the canonical source is the reference
+> implementation in `core/` — see `docs/CANONICAL_SOURCE.md`. The
+> citations below are left as written.
+
 This document defines the canonical steps for third-party verification
 of CVS evidence records.
 
@@ -62,6 +70,12 @@ If any cannot be obtained independently, record this as a finding.
 5. Confirm its hash preimage includes the previous object's hash
 6. Repeat for the full chain in scope
 
+**Reference implementation.** How an Evidence Object's identifier is
+computed — including which rule applies to which object — is specified
+in `02_EVIDENCE_MODEL/EVIDENCE_OBJECT.md` § Reference Implementation
+Binding (canonical source: `core/evidence-id.ts`). The rule is selected
+by the object's own `descriptor_version`.
+
 **Pass condition:** Every hash in the chain is independently reproducible
 and each object correctly references its predecessor.
 
@@ -112,6 +126,16 @@ their respective spec hashes.
 3. Extract the Merkle root from the transaction memo or payload
 4. Confirm the Merkle root matches the root hash of the batch
    containing the Evidence Objects in scope
+
+5. Where the anchor carries a leaf count, confirm it equals the number
+   of Evidence Objects in the batch
+
+**Reference implementation.** The anchor memo format — root and leaf
+count — is specified in `04_SETTLEMENT_LAYER/XRPL_PROFILE.md`
+§ Anchor Transaction Format (canonical source: `core/anchor-memo.ts`).
+Anchors made before the leaf-count memo was introduced carry the root
+only; for those, item 5 does not apply and its absence is not a
+finding.
 
 **Pass condition:** The Merkle root on the public ledger matches
 the batch root hash. The ledger transaction timestamp predates

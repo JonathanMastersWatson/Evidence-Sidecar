@@ -1,5 +1,13 @@
 # Coverage Certificate
 
+> **Source note — 24 December 2026.** This document cites the
+> `CVS_ARCHITECTURE` / `CVS_IMPLEMENTATION` documents. They are no
+> longer carried in this repository and are historical; section
+> references into them cannot be followed from here. For how a CVS
+> witness behaves as built, the canonical source is the reference
+> implementation in `core/` — see `docs/CANONICAL_SOURCE.md`. The
+> citations below are left as written.
+
 **Status: canon-track (Evidence-Sidecar).** Adopted 4 December 2026
 by operator ruling — "GO (2026-12-04) — BOARDY FOLLOW-UP: CC RULINGS
 ADOPTED". The rulings CC-1 to CC-12 are recorded below as this

@@ -103,6 +103,43 @@ This aligns with data minimization requirements.
 
 ---
 
+## Anchor Transaction Format (reference implementation)
+
+**Canonical source: `core/anchor-memo.ts`** (memo format) and
+`core/settlement.ts` (submission and lookup). This section describes
+that code; if they differ, the source is what is built.
+
+A batch is anchored with one `AccountSet` transaction from the
+witness's settlement account. The transaction carries two memos:
+
+| Position | `MemoType` | `MemoData` |
+|---|---|---|
+| `Memos[0]` | `cvs/merkle-root` | `sha256:` followed by the batch Merkle root, 64 lowercase hex characters |
+| `Memos[1]` | `cvs/leaf-count` | The number of leaves in the batch, as decimal digits with no leading zero |
+
+On the ledger each `MemoType` and `MemoData` is the UTF-8 text above,
+hex-encoded in upper case.
+
+The ledger close time of the transaction is the anchor timestamp.
+
+**Why the leaf count is anchored.** The Merkle construction duplicates
+the last node on odd levels (`02_EVIDENCE_MODEL/HASH_CHAINING.md`
+§ Merkle Structures), so a root does not by itself commit to how many
+leaves it covers. Root and count together do.
+
+**Reading an anchor.** The root is read from `Memos[0]`. The count is
+read from the memo whose type is `cvs/leaf-count`.
+
+**Anchors made before the leaf-count memo.** They carry the root memo
+only. They are not re-anchored or amended. Reading one yields the root
+and no count; the absence of a count is not an error and is not
+evidence of tampering. For those anchors the root alone is what the
+ledger commits to.
+
+The root memo is identical in both forms, and is always first.
+
+---
+
 ## Legal and Regulatory Posture
 
 The XRPL has been subject to extensive legal and regulatory scrutiny.

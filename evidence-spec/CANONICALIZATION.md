@@ -1,5 +1,13 @@
 # Canonicalization and Hashing Rules
 
+> **Source note — 24 December 2026.** This document cites the
+> `CVS_ARCHITECTURE` / `CVS_IMPLEMENTATION` documents. They are no
+> longer carried in this repository and are historical; section
+> references into them cannot be followed from here. For how a CVS
+> witness behaves as built, the canonical source is the reference
+> implementation in `core/` — see `docs/CANONICAL_SOURCE.md`. The
+> citations below are left as written.
+
 ## Purpose
 
 Canonicalization ensures that the same Evidence Object always produces
@@ -198,3 +206,86 @@ declared in the accompanying validation profile:
 Validators not informed of these departures will produce hash
 mismatches on nullable fields and must not be treated as indicating
 evidence tampering.
+
+---
+
+## Profile `cvs-canonical-1` (reference implementation)
+
+**Canonical source: `core/canonical.ts`.** This section describes that
+code. If this text and the source differ, the source is what is built
+and the difference is a defect to report.
+
+`cvs-canonical-1` is the canonical serialization the reference
+implementation in `core/` uses for every hash it computes. It is **not**
+the profile defined in the sections above; the two disagree, and the
+disagreements are declared at the end of this section.
+
+### Rules
+
+The profile is defined over JSON values: objects, arrays, strings,
+finite numbers, booleans and `null`.
+
+1. **Objects.** Every own enumerable string key is serialized. Keys are
+   sorted in ascending order of UTF-16 code units (the default
+   ECMAScript string sort), at every level. The sort is not
+   locale-aware and applies no normalization.
+2. **Null and absent members are the same content.** An object member
+   whose value is `null` (or `undefined`) is omitted entirely.
+   `{"amount":100}` and `{"amount":100,"approved_by":null}` serialize
+   to the same bytes and hash the same. This is by design.
+3. **Arrays.** Order is preserved. A `null` (or `undefined`) element is
+   kept as `null`, so positions do not shift.
+4. **`__proto__` is an ordinary key.** An own key named `__proto__` is
+   sorted and serialized like any other key.
+5. **Scalars** are written as ECMAScript `JSON.stringify` writes them:
+   strings with JSON escaping and no other transformation, numbers in
+   the shortest round-trip form, `true` / `false`.
+6. **No whitespace** between tokens.
+7. **No Unicode normalization.** Strings and keys are serialized as
+   given. A precomposed and a decomposed form of the same character
+   are different content.
+8. **Hashing.** The serialized string is encoded as UTF-8 and hashed
+   with SHA-256. The digest is lowercase hex; where a prefixed form is
+   used it is `sha256:<hex>`.
+
+### Naming the profile in signed content
+
+The null rule (2) means a verifier must know which rule produced a
+hash. Evidence Objects issued with `descriptor_version` `"1.1"` carry
+`canonical_profile: "cvs-canonical-1"` inside the payload whose hash is
+signed. See `02_EVIDENCE_MODEL/EVIDENCE_OBJECT.md` § Reference
+Implementation Binding and `core/evidence-id.ts`.
+
+### Objects issued before the profile was named (`descriptor_version` `"1.0"`)
+
+Objects issued with `descriptor_version` `"1.0"` were hashed under the
+same rules with one difference: an own `__proto__` key was silently
+dropped. That was a defect. Those objects stay under their original
+rule — the reference implementation keeps the earlier serializer
+(`canonicalSerializeLegacy` in `core/canonical.ts`) for recomputing them
+and uses it for nothing else. No issued identifier is recomputed under
+a different rule.
+
+For every value that has no own `__proto__` key, the earlier serializer
+and `cvs-canonical-1` produce identical bytes.
+
+### Declared disagreements with the sections above
+
+These are stated, not reconciled. The code was not changed to match
+this document, and this document's earlier sections were not changed to
+match the code.
+
+| Point | This document, sections above | `cvs-canonical-1` as built |
+|---|---|---|
+| Nullable fields | Rule 5: present with explicit `null`, not omitted | `null` object members omitted |
+| Unicode | Rule 6: strings NFC-normalized before serialization | No normalization |
+| Numbers | Rule 7: "canonical decimal representation" | ECMAScript shortest round-trip form (for example `1e+21`) |
+| Merkle leaf | `merkle_leaf_hash = hash(evidence_hash)` | The leaf is the `evidence_object_id` itself, unhashed (`core/merkle.ts`) |
+| Chain link | `previous_evidence_hash` references the prior object's `evidence_hash` | `chain_reference` holds the prior object's `evidence_object_id` (`core/chain.ts`) |
+| Attestation in the hash input | The `witness_attestation` block is included in the `evidence_hash` input | The attestation is not part of any hash input; it signs the `evidence_object_id` (`core/keys.ts`) |
+| Key custody | Signature produced with an HSM-held key | Software custody: key held in the witness's own database (`core/keys.ts`) |
+
+Inputs outside JSON values (for example a top-level `null`, non-finite
+numbers, date objects) are outside the profile. The reference
+implementation does not reject all of them; do not rely on what it
+does with them.
