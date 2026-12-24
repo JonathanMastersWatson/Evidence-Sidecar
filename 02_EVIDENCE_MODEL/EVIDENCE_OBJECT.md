@@ -1,5 +1,13 @@
 # Evidence Object
 
+> **Source note — 24 December 2026.** This document cites the
+> `CVS_ARCHITECTURE` / `CVS_IMPLEMENTATION` documents. They are no
+> longer carried in this repository and are historical; section
+> references into them cannot be followed from here. For how a CVS
+> witness behaves as built, the canonical source is the reference
+> implementation in `core/` — see `docs/CANONICAL_SOURCE.md`. The
+> citations below are left as written.
+
 This document defines the canonical **Evidence Object** within the
 Cryptographic Verification Sidecar (CVS) specification.
 
@@ -199,6 +207,59 @@ An independent verifier MUST be able to:
 - detect omissions.
 
 Verification MUST NOT require privileged access to the originating system.
+
+---
+
+## Reference Implementation Binding
+
+**Canonical source: `core/evidence-id.ts`** (construction of the
+identifier) and `core/chain.ts` (appending to the chain). This section
+describes that code and points at it; it does not replace it.
+
+The reference implementation stores and discloses an Evidence Object
+with the six required fields above, named `evidence_object_id`,
+`observation_timestamp`, `event_descriptor`, `evidence_hash`,
+`chain_reference` and `witness_attestation`.
+
+### How the identifier is formed
+
+`evidence_object_id` is the SHA-256 (lowercase hex) of the canonical
+serialization of a payload object. The witness attestation signs that
+identifier. Which payload, and which serialization, is selected by the
+`descriptor_version` inside the object's own `event_descriptor`:
+
+| `descriptor_version` | Payload fields | Serialization |
+|---|---|---|
+| `"1.0"` | `observation_timestamp`, `event_descriptor`, `evidence_hash`, `chain_reference` | The serializer as it stood before the profile was named |
+| `"1.1"` | The same four, plus `canonical_profile` with the exact value `"cvs-canonical-1"` | `cvs-canonical-1` |
+
+The profile is specified in `evidence-spec/CANONICALIZATION.md`
+§ Profile `cvs-canonical-1`. Under it a `null` member is omitted, so
+the payload of the first object in a chain has no `chain_reference`
+key.
+
+The same construction is used when an object is witnessed and when its
+identifier is recomputed for verification. There is one construction,
+not two.
+
+### What `descriptor_version` `"1.1"` changes
+
+From `"1.1"` the signed payload names the rule that serialized it.
+Before, nothing in the signed content said that a `null` member and an
+absent member hash the same; a verifier had to know it from elsewhere.
+
+### What it means for objects already issued
+
+- Objects issued with `descriptor_version` `"1.0"` are not changed,
+  re-signed, re-identified or backfilled.
+- A `"1.0"` object recomputes without `canonical_profile`, under its
+  original rule, and reproduces the identifier it was issued with.
+- A chain may hold `"1.0"` and `"1.1"` objects together. Each is
+  verified under its own version. Links are by identifier and are
+  unaffected.
+- A verifier MUST select the rule from the stored `descriptor_version`
+  and MUST NOT guess. The reference implementation refuses any version
+  other than `"1.0"` or `"1.1"`.
 
 ---
 

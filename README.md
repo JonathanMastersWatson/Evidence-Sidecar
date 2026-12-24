@@ -123,6 +123,7 @@ witness.
 | `proof-validation/` | The rules a verifier applies |
 | `CONFORMANCE.md`, `ANTI_DRIFT.md`, `VERIFICATION_PROTOCOL.md`, `INTEROPERABILITY.md` | Normative. MUST and MUST NOT mean what they say |
 | `CRYPTOGRAPHY.md`, `ADOPTION.md`, `docs/` | Guidance |
+| `docs/CANONICAL_SOURCE.md` | Which file is the canonical source of each rule |
 
 ### 2. The example — see it run
 
@@ -156,24 +157,48 @@ Use the tests as the model for testing your own witness.
 
 ### 4. The reference implementation — `core/`
 
-`core/` is the production core of a working witness, in TypeScript:
-twelve files, carried here byte-identical from the platform it was
-built in.
+`core/` is the production core of a working witness, in TypeScript.
+It was first carried here byte-identical from the platform it was built
+in (`esp-cvs` at commit `d9997f58`). It has since been changed in this
+repository and is no longer identical to that commit; `CHANGELOG.md`
+records the changes.
+
+For developers, `core/` is the canonical source of how a CVS witness
+behaves as built. `docs/CANONICAL_SOURCE.md` maps each rule to the file
+that implements it.
 
 | File | What it does |
 |---|---|
-| `canonical.ts` | Canonical serialization and SHA-256 hashing |
+| `canonical.ts` | Canonical serialization (profile `cvs-canonical-1`) and SHA-256 hashing |
+| `evidence-id.ts` | The one construction of the Evidence Object ID and its signed payload; descriptor versions `1.0` and `1.1` |
 | `chain.ts` | Forms Evidence Objects and appends them to the hash chain |
 | `keys.ts` | The witness's Ed25519 attestation keypair and signing |
 | `merkle.ts` | Merkle roots, inclusion proofs, proof verification |
 | `batcher.ts` | Batches unanchored Evidence Objects on an interval |
+| `anchor-memo.ts` | The anchor memo format: Merkle root and leaf count |
 | `settlement.ts` | Anchors batch roots to the XRP Ledger; fail-open |
 | `worm.ts` | Write-once enforcement on the evidence store, in the database |
 | `dos.ts` | Declared Observation Surface monitor: manifests, silence, gap markers, coverage attestation |
 | `dos-schema.ts` | Indexes the DOS monitor relies on |
 | `action-record.ts` | Disclosure view of an Evidence Object; stored-chain verification |
-| `dos.test.ts` | Integration tests for the DOS monitor |
+| `dos.test.ts` | Integration tests for the DOS monitor (need a wrapper; see below) |
+| `canonical.test.ts`, `evidence-id.test.ts`, `anchor-memo.test.ts` | Unit tests that run in this repository |
+| `canonical.corpus.ts`, `test-support/` | Test corpus and a two-file test harness |
 | `LICENSE.md` | Apache 2.0 marker for the core |
+
+#### Running the core tests
+
+Three of the core's files have no dependencies and are tested here,
+with Node 22 and nothing to install:
+
+```
+node --experimental-strip-types --import ./core/test-support/register.mjs --test core/canonical.test.ts core/evidence-id.test.ts core/anchor-memo.test.ts
+```
+
+They cover the canonical serializer, the Evidence Object ID
+construction for both descriptor versions, and the anchor memo format.
+CI runs them on every push and pull request. The rest of `core/` needs
+the seams below and is not executed in this repository.
 
 #### What `core/` expects from you
 
@@ -209,8 +234,8 @@ Two more honest notes:
   witness's own database — software custody. The specification calls for
   HSM custody in production. Replace that module with an HSM- or
   KMS-backed signer before you rely on it.
-- **Paths in `core/LICENSE.md`.** Because the files are byte-identical
-  to their source, `core/LICENSE.md` refers to `LICENSES/Apache-2.0.txt`
+- **Paths in `core/LICENSE.md`.** `core/LICENSE.md` is unchanged from
+  its source and refers to `LICENSES/Apache-2.0.txt`
   and a root `LICENSE.md`, which are the source repository's paths. In
   this repository the licence is the root `LICENSE` file.
 
@@ -244,10 +269,14 @@ against `core/`.
 | `papers/` | Lodged papers (not canon) |
 | `CANON_HASHES.md`, `CHANGELOG.md` | Hash record and change history |
 
-Some documents in this repository still cite `BUILDER/CVS_ARCHITECTURE`
-and `BUILDER/CVS_IMPLEMENTATION` files by name. Those files are no
-longer carried here. Where a citation and this README disagree about
-what is in the repository, the tree is the authority.
+Many documents in this repository cite `BUILDER/CVS_ARCHITECTURE` and
+`BUILDER/CVS_IMPLEMENTATION` files by name. Those files are no longer
+carried here and are historical. Each document that cites them carries
+a source note saying so. For how a witness behaves as built, the
+canonical source is `core/`; see `docs/CANONICAL_SOURCE.md`. Where a
+document and `core/` disagree, the disagreement is a defect to be
+declared, and several are declared in the documents themselves (see
+`evidence-spec/CANONICALIZATION.md`).
 
 ---
 

@@ -7,6 +7,61 @@ It exists to:
 - prevent silent revisionism
 - allow reviewers to track evolution
 ---
+## [2026-12-24] — Core Fixes Documented; Canonical Source Named
+
+### Objective
+Document three fixes to the reference implementation in `core/`, name
+and specify the canonical serialization profile, specify the anchor memo
+format, and apply the rule that developer documentation points at the
+canonical source of a 512 or CVS rule.
+
+This entry accompanies the code change to `core/` made in a separate
+pull request (branch `core/fixes-2026-12-24`) and describes `core/` as
+it stands after that change.
+
+### Code changes described (made in the companion pull request)
+- `core/canonical.ts`: an own `__proto__` key is now serialized; it was
+  silently dropped. The profile is named `cvs-canonical-1`.
+- `core/evidence-id.ts` (new), `core/chain.ts`: the signed payload of an
+  Evidence Object gains `canonical_profile: "cvs-canonical-1"`;
+  `descriptor_version` steps from `"1.0"` to `"1.1"`.
+- `core/anchor-memo.ts` (new), `core/settlement.ts`, `core/batcher.ts`:
+  the anchor transaction carries a second memo, `cvs/leaf-count`.
+
+Nothing already issued is recomputed or backfilled. Objects issued with
+`descriptor_version` `"1.0"` stay under their original rule. Anchors
+made before the leaf-count memo carry the root memo only.
+
+### New Files
+- `docs/CANONICAL_SOURCE.md`
+
+### Files Modified
+- `evidence-spec/CANONICALIZATION.md` — § Profile `cvs-canonical-1`
+  added, with a table of declared disagreements between this document's
+  earlier sections and the reference implementation.
+- `02_EVIDENCE_MODEL/EVIDENCE_OBJECT.md` — § Reference Implementation
+  Binding added: identifier construction, descriptor `"1.1"`, and what
+  it means for objects already issued.
+- `02_EVIDENCE_MODEL/HASH_CHAINING.md` — Merkle construction method of
+  the reference implementation documented.
+- `04_SETTLEMENT_LAYER/XRPL_PROFILE.md` — § Anchor Transaction Format
+  added.
+- `VERIFICATION_PROTOCOL.md` — Steps 1 and 3 point at the above; Step 3
+  gains the leaf-count check.
+- `evidence-spec/EVIDENCE_OBJECT_SCHEMA.md` — declared disagreement on
+  the identifier construction.
+- `README.md` — `core/` is no longer described as byte-identical to its
+  source; new files listed; how to run the core tests.
+- Source note added at the top of 35 documents that cite the
+  `CVS_ARCHITECTURE` / `CVS_IMPLEMENTATION` documents, which are no
+  longer carried in this repository. Citations left as written.
+
+### Not Changed
+- `08_CANON/`, `CANON_HASHES.md`, `BUILDER/512_*`, `papers/`.
+- No earlier section of any document was rewritten to agree with the
+  code. Disagreements are declared where they occur.
+
+---
 ## [2026-04-23] — Vocabulary Lock, Layer Reference, and Gate Output Matrix Pass
 
 ### Objective

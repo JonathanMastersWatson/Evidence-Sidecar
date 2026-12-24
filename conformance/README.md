@@ -1,5 +1,13 @@
 # Executable Conformance Suite — §9.4 as tests
 
+> **Source note — 24 December 2026.** This document cites the
+> `CVS_ARCHITECTURE` / `CVS_IMPLEMENTATION` documents. They are no
+> longer carried in this repository and are historical; section
+> references into them cannot be followed from here. For how a CVS
+> witness behaves as built, the canonical source is the reference
+> implementation in `core/` — see `docs/CANONICAL_SOURCE.md`. The
+> citations below are left as written.
+
 The 16-row Conformance Verification Checklist in
 `BUILDER/CVS_ARCHITECTURE_v3_5.md` §9.4 is prose. This directory
 converts all 16 rows into runnable tests against the example witness
