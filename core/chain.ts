@@ -1,19 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db, evidenceObjectsTable, type EvidenceObjectRow } from "@workspace/db";
-import { canonicalSerialize, sha256Hex } from "./canonical";
 import { attest } from "./keys";
+import {
+  computeEvidenceObjectId,
+  CURRENT_DESCRIPTOR_VERSION,
+  type EventDescriptor,
+} from "./evidence-id";
 
-export interface EventDescriptor {
-  descriptor_version: string;
-  source_system_id: string;
-  event_type: string;
-  observed_timestamp: string;
-  origin_timestamp?: string | null;
-  stream_id?: string | null;
-  correlation_id?: string | null;
-  metadata?: Record<string, any>;
-}
+export type { EventDescriptor } from "./evidence-id";
 
 export interface WitnessInput {
   sourceSystemId: string;
@@ -148,7 +143,7 @@ async function witnessInternal(
     // append order even when multiple witness calls contend for the lock.
     const observationTimestamp = new Date();
     const descriptor: EventDescriptor = {
-      descriptor_version: "1.0",
+      descriptor_version: CURRENT_DESCRIPTOR_VERSION,
       source_system_id: input.sourceSystemId,
       event_type: input.eventType,
       observed_timestamp: observationTimestamp.toISOString(),
@@ -165,13 +160,12 @@ async function witnessInternal(
       .limit(1);
     const chainReference = head[0]?.id ?? null;
 
-    const evidenceObjectId = sha256Hex(
-      canonicalSerialize({
-        observation_timestamp: descriptor.observed_timestamp,
-        event_descriptor: descriptor,
-        evidence_hash: input.evidenceHash,
-        chain_reference: chainReference,
-      }),
+    // Single construction, shared with recomputeEvidenceObjectId below.
+    const evidenceObjectId = computeEvidenceObjectId(
+      descriptor.observed_timestamp,
+      descriptor,
+      input.evidenceHash,
+      chainReference,
     );
 
     const witnessAttestation = attest(evidenceObjectId);
@@ -195,19 +189,24 @@ async function witnessInternal(
   });
 }
 
-/** Recompute an evidence_object_id from stored/disclosed content. */
+/**
+ * Recompute an evidence_object_id from stored/disclosed content.
+ *
+ * Deterministic from the stored descriptor: a descriptor_version "1.0" object
+ * recomputes under its original rule, a "1.1" object under cvs-canonical-1.
+ * Any other version throws UnsupportedDescriptorVersionError. This is the
+ * same construction the witness path uses (evidence-id.ts).
+ */
 export function recomputeEvidenceObjectId(
   observationTimestamp: string,
   descriptor: EventDescriptor,
   evidenceHash: string,
   chainReference: string | null,
 ): string {
-  return sha256Hex(
-    canonicalSerialize({
-      observation_timestamp: observationTimestamp,
-      event_descriptor: descriptor,
-      evidence_hash: evidenceHash,
-      chain_reference: chainReference,
-    }),
+  return computeEvidenceObjectId(
+    observationTimestamp,
+    descriptor,
+    evidenceHash,
+    chainReference,
   );
 }

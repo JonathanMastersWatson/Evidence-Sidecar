@@ -82,13 +82,19 @@ async function formBatch(): Promise<void> {
     { batchId: batch.batchId, leaves: batch.count, merkleRoot: batch.root },
     "Formed CVS Merkle batch",
   );
-  await anchorBatch(batch.batchId, batch.root);
+  await anchorBatch(batch.batchId, batch.root, batch.count);
 }
 
-async function anchorBatch(batchId: string, root: string): Promise<void> {
+// leafCount is the batch's stored leaf_count. The first attempt and every
+// retry anchor the same count alongside the same root.
+async function anchorBatch(
+  batchId: string,
+  root: string,
+  leafCount: number,
+): Promise<void> {
   if (!settlementInfo().anchoring_enabled) return;
   try {
-    const { txId, ledgerTimestamp } = await anchorRoot(root);
+    const { txId, ledgerTimestamp } = await anchorRoot(root, leafCount);
     await db
       .update(anchorBatchesTable)
       .set({
@@ -123,6 +129,6 @@ async function retryPendingAnchors(): Promise<void> {
     .orderBy(asc(anchorBatchesTable.id))
     .limit(5);
   for (const batch of pending) {
-    await anchorBatch(batch.batchId, batch.merkleRoot);
+    await anchorBatch(batch.batchId, batch.merkleRoot, batch.leafCount);
   }
 }
