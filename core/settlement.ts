@@ -1,6 +1,7 @@
 import { Client, Wallet, type SubmittableTransaction } from "xrpl";
 import { logger } from "../logger";
 import { readConfig, setConfig } from "./keys";
+import { buildAnchorMemos, parseAnchorMemos, type AnchorMemo } from "./anchor-memo";
 
 /**
  * Settlement layer: anchors Merkle batch roots to the XRP Ledger.
@@ -142,28 +143,22 @@ export interface AnchorResult {
 }
 
 /**
- * Anchor a Merkle root (hex) to XRPL as an AccountSet transaction memo.
- * The memo carries `cvs:root:<hex>`; the ledger close time is the neutral
- * public timestamp.
+ * Anchor a Merkle root (hex) and its leaf count to XRPL as AccountSet
+ * transaction memos. Memos[0] carries the root as `sha256:<hex>`; Memos[1]
+ * carries the batch's leaf count as decimal text (see anchor-memo.ts). The
+ * ledger close time is the neutral public timestamp.
  */
-export async function anchorRoot(merkleRootHex: string): Promise<AnchorResult> {
+export async function anchorRoot(
+  merkleRootHex: string,
+  leafCount: number,
+): Promise<AnchorResult> {
   if (!wallet) throw new Error("settlement wallet not initialized");
+  const memos = buildAnchorMemos(merkleRootHex, leafCount);
   return withClient(async (client) => {
     const tx: SubmittableTransaction = {
       TransactionType: "AccountSet",
       Account: wallet!.classicAddress,
-      Memos: [
-        {
-          Memo: {
-            MemoType: Buffer.from("cvs/merkle-root", "utf8")
-              .toString("hex")
-              .toUpperCase(),
-            MemoData: Buffer.from(`sha256:${merkleRootHex}`, "utf8")
-              .toString("hex")
-              .toUpperCase(),
-          },
-        },
-      ],
+      Memos: memos,
     };
     const result = await client.submitAndWait(tx, {
       autofill: true,
@@ -194,6 +189,11 @@ export interface LedgerAnchorLookup {
   found: boolean;
   validated: boolean;
   anchoredRoot: string | null;
+  /**
+   * Leaf count read from the `cvs/leaf-count` memo. null when the anchor
+   * carries no such memo (every anchor made before the memo was introduced).
+   */
+  anchoredLeafCount: number | null;
   ledgerTimestamp: Date | null;
 }
 
@@ -205,13 +205,10 @@ export async function lookupAnchorTx(txId: string): Promise<LedgerAnchorLookup> 
       transaction: txId,
     });
     const txJson = res.result.tx_json as {
-      Memos?: { Memo: { MemoData?: string } }[];
+      Memos?: AnchorMemo[];
       date?: number;
     };
-    const memoHex = txJson.Memos?.[0]?.Memo.MemoData;
-    const anchoredRoot = memoHex
-      ? Buffer.from(memoHex, "hex").toString("utf8")
-      : null;
+    const { anchoredRoot, anchoredLeafCount } = parseAnchorMemos(txJson.Memos);
     const closeTime =
       (res.result as { close_time_iso?: string }).close_time_iso ?? null;
     const ledgerTimestamp = closeTime
@@ -223,6 +220,7 @@ export async function lookupAnchorTx(txId: string): Promise<LedgerAnchorLookup> 
       found: true,
       validated: res.result.validated ?? false,
       anchoredRoot,
+      anchoredLeafCount,
       ledgerTimestamp,
     };
   });
