@@ -28,6 +28,13 @@ Append-only — entries are never modified.
 | Date sealed | 2026-12-25 |
 | Note | The one definition of execution boundary, carried identically in all three repositories. |
 
+| Field | Value |
+|---|---|
+| File | `SYSTEM_CANON.md` |
+| SHA-256 | `3252cd176b7cb297fb5e6f96f4d32dfe67a6d325ba85150c14aa45499e1766a2` |
+| Date sealed | 2026-12-25 |
+| Note | The system canon — provenance of record for 512, CVS, and Schema PRIME — carried identically in all three repositories. |
+
 ---
 
 ## May 1, 2026
