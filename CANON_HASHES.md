@@ -5,6 +5,31 @@ Append-only — entries are never modified.
 
 ---
 
+## December 25, 2026
+
+| Field | Value |
+|---|---|
+| File | `CVS_CANON.md` |
+| SHA-256 | `71619f788d18b8e0a8cb416582dd221201cc2b20f04c745b1af2eb906be36b59` |
+| Date sealed | 2026-12-25 |
+| Note | The consolidated CVS canon, adopted by the operator 2026-12-25. On adoption it supersedes the two-text arrangement (CVS_ARCHITECTURE_v3_5.md, CVS_IMPLEMENTATION_v2_10.md), which stands unedited in git history. |
+
+| Field | Value |
+|---|---|
+| File | `AGENT_DOORWAY.md` |
+| SHA-256 | `7b1d4406bd192f590ecf52e9c9a7c23502ac23e0c41fb1b4649ca88b78e83cb9` |
+| Date sealed | 2026-12-25 |
+| Note | The agent doorway for this repository, adopted by the operator 2026-12-25. |
+
+| Field | Value |
+|---|---|
+| File | `EXECUTION_BOUNDARY.md` |
+| SHA-256 | `ce3a0eba1da9f1d805617391a75c67608c5de3010f334f1dca238ef2a7d067a7` |
+| Date sealed | 2026-12-25 |
+| Note | The one definition of execution boundary, carried identically in all three repositories. |
+
+---
+
 ## May 1, 2026
 
 | Field | Value |

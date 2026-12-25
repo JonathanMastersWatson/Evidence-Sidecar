@@ -1,5 +1,7 @@
 # CVS — Cryptographic Verification Sidecar
 
+**Agents: start at [`AGENT_DOORWAY.md`](AGENT_DOORWAY.md).** It is the doorway into this repository — the witness's identity, its canonicalisation profile, what is sealed, where the canon lives, and where you stop for a human ruling.
+
 Logs are not proof.
 
 A log is written by the system it describes, stored by the party it
